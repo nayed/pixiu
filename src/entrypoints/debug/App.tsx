@@ -17,6 +17,7 @@ import {
   poll,
   type Simulation,
   setFailure,
+  setSessionLimit,
   sleep,
   wait,
 } from "@/lib/sim/simulation";
@@ -131,7 +132,9 @@ export function App() {
             <dd>{when(fake.now)}</dd>
             <dt>Session</dt>
             <dd>
-              {Math.round(fake.session.percent)}%, resets {when(fake.session.resetsAt)}
+              {fake.sessionLimit
+                ? `${Math.round(fake.session.percent)}%, resets ${when(fake.session.resetsAt)}`
+                : "no session limit"}
             </dd>
             <dt>Week</dt>
             <dd>
@@ -240,6 +243,16 @@ export function App() {
                   </option>
                 ))}
               </select>
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={fake.sessionLimit}
+                onChange={(event) =>
+                  setSim(setSessionLimit(sim, event.currentTarget.checked, settings))
+                }
+              />{" "}
+              Session limit
             </label>
             <form
               class="row"

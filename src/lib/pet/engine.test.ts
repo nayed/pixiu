@@ -90,6 +90,41 @@ describe("the egg", () => {
   });
 });
 
+describe("an account with no session limit", () => {
+  /** A new install on an account whose reads carry no session. */
+  const noLimit = () => {
+    const sim = createSimulation(START, WEEK_RESET);
+    return poll({ ...sim, fake: { ...sim.fake, sessionLimit: false } }, S);
+  };
+
+  it("warms the egg with weekly usage, ten warmth a point", () => {
+    let sim = feedWeek(noLimit(), 2, S);
+    expect(sim.events).toEqual([{ type: "ate", at: START.toISOString(), points: 2, of: "week" }]);
+    expect(view(sim)).toMatchObject({ kind: "egg", crack: "small", warmth: 20 });
+    sim = feedWeek(sim, 1, S);
+    expect(view(sim)).toMatchObject({ kind: "pet", stage: "baby" });
+    expect(sim.pet.xp).toBe(0);
+  });
+
+  it("keeps earning XP from the week once hatched", () => {
+    const sim = feedWeek(feedWeek(noLimit(), 3, S), 50, S);
+    expect(sim.pet.age).toBe(1);
+  });
+
+  it("is stuffed when the week is full", () => {
+    let sim = feedWeek(feedWeek(noLimit(), 3, S), 97, S);
+    sim = wait(sim, 10 * MINUTE, S);
+    expect(view(sim)).toMatchObject({ kind: "pet", mood: "stuffed" });
+  });
+
+  it("hatches as usual after the account gains a session limit", () => {
+    let sim = feedWeek(noLimit(), 1, S);
+    sim = poll({ ...sim, fake: { ...sim.fake, sessionLimit: true } }, S);
+    sim = feed(sim, 20, S);
+    expect(view(sim).kind).toBe("pet");
+  });
+});
+
 describe("feeding", () => {
   it("eats for a few minutes after the percent rises", () => {
     let sim = hatched();

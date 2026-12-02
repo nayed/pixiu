@@ -14,6 +14,8 @@ export type FakeClaude = {
   week: { percent: number; resetsAt: number };
   /** When set, every read fails with this reason. */
   failure: UsageFailureReason | null;
+  /** False for an account with no session limit: reads then carry no session at all. */
+  sessionLimit: boolean;
 };
 
 export function createFakeClaude(now: Date, weekResetsAt: Date): FakeClaude {
@@ -22,6 +24,7 @@ export function createFakeClaude(now: Date, weekResetsAt: Date): FakeClaude {
     session: { percent: 0, resetsAt: null },
     week: { percent: 0, resetsAt: weekResetsAt.getTime() },
     failure: null,
+    sessionLimit: true,
   };
 }
 
@@ -73,10 +76,12 @@ export function read(fake: FakeClaude): UsageSnapshot {
   return {
     ok: true,
     readAt,
-    short: {
-      percent: Math.round(session.percent),
-      resetsAt: session.resetsAt === null ? null : new Date(session.resetsAt).toISOString(),
-    },
+    short: fake.sessionLimit
+      ? {
+          percent: Math.round(session.percent),
+          resetsAt: session.resetsAt === null ? null : new Date(session.resetsAt).toISOString(),
+        }
+      : null,
     long: {
       percent: Math.round(week.percent),
       resetsAt: new Date(week.resetsAt).toISOString(),
