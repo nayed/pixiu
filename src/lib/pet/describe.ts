@@ -8,7 +8,8 @@ import type { PetView } from "./view";
 export function describeEvent(event: PetEvent): string {
   switch (event.type) {
     case "ate":
-      return event.points > 0 ? `Ate ${event.points}% of a session` : "Ate a little";
+      if (event.points === 0) return "Ate a little";
+      return `Ate ${event.points}% of ${event.of === "week" ? "the week" : "a session"}`;
     case "hatched":
       return "Hatched";
     case "birthday":

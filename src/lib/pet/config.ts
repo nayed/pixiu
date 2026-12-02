@@ -12,6 +12,11 @@ export const RULES = {
   /** Warmth at which the first crack and the full crack appear: 40% and 90% of the way. */
   firstCrackWarmth: 12,
   fullCrackWarmth: 27,
+  /**
+   * Warmth per weekly point on an account with no session limit, where only the week is there
+   * to warm the egg. A session is worth about a tenth of a week, so it hatches after about 3%.
+   */
+  warmthPerWeekPoint: 10,
 
   /** Waking time without a meal before the pet is hungry. */
   hungryAfterMs: 6 * HOUR_MS,

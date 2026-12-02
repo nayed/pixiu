@@ -53,9 +53,9 @@ export function parseUsage(json: unknown, readAt: string): UsageSnapshot {
   const long = fromLimits(json, "weekly_all") ?? fromLegacy(json, "seven_day");
   if (!long) return { ok: false, readAt, reason: "changed" };
 
-  // Some accounts have no five-hour limit. What the pet does then is undecided (MVP.md,
-  // question 14); until it is, a missing session reads as "no session running".
-  return { ok: true, readAt, short: short ?? { percent: 0, resetsAt: null }, long };
+  // Some accounts have no five-hour limit. A session that is merely not running still has its
+  // entry (at 0%, with no reset time), so a missing one means there is no such limit.
+  return { ok: true, readAt, short, long };
 }
 
 function failure(readAt: string, reason: UsageFailureReason): UsageSnapshot {

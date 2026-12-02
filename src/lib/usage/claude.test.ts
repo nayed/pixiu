@@ -63,10 +63,10 @@ describe("parseUsage", () => {
     expect(parseUsage(json, READ_AT)).toMatchObject({ short: { percent: 0, resetsAt: null } });
   });
 
-  it("treats a missing session limit as no session running", () => {
+  it("reads a missing session as an account with no session limit", () => {
     expect(parseUsage({ seven_day: sample.seven_day }, READ_AT)).toMatchObject({
       ok: true,
-      short: { percent: 0, resetsAt: null },
+      short: null,
     });
   });
 

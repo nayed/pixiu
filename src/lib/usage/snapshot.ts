@@ -13,8 +13,8 @@ export type UsageReading = {
   ok: true;
   /** ISO time of the read. */
   readAt: string;
-  /** Claude: the five-hour session. */
-  short: UsageWindow;
+  /** Claude: the five-hour session. Null when the account has no session limit. */
+  short: UsageWindow | null;
   /** Claude: the weekly limit. */
   long: UsageWindow;
 };
