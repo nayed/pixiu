@@ -45,7 +45,7 @@ Ask Nayed before building anything that depends on these.
 11. **Badge text.** The `62`, `!`, `zz`, `?` scheme is proposed. **Built** as proposed.
 12. **Settings.** The popup has a settings button and promises renaming there. Nothing else in settings is designed. **Built:** renaming, sleeping hours, a link to the backup page, which exports the pet to a file and imports it again, the extension's version at the bottom right, and a Debug page link in debug builds.
 13. **Usage credits.** What a stuffed pet does when usage continues past 100%. Still open.
-14. **Accounts with no session limit.** Still open. Such an egg never hatches today.
+14. **Accounts with no session limit.** **Settled (2026-12-02):** the week stands in for the session. Each weekly point is 10 warmth, so the egg hatches after about 3% of the week, and the weekly percent fills the stomach. See RULES.md.
 15. **Early limit resets.** Proposed: treat like a normal reset. **Built:** treated like a normal reset.
 
 ### Before publishing
