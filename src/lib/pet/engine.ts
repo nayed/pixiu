@@ -8,7 +8,8 @@ import { grow } from "./growth";
 import type { PetState } from "./state";
 
 export type PetEvent =
-  | { type: "ate"; at: string; points: number }
+  /** `of: "week"` when the account has no session limit, so the points are weekly ones. */
+  | { type: "ate"; at: string; points: number; of?: "week" }
   | { type: "hatched"; at: string }
   | { type: "birthday"; at: string; age: number }
   | { type: "ran-away"; at: string }
@@ -113,18 +114,24 @@ export function step(previous: PetState, snapshot: UsageSnapshot, settings: Sett
 
   // Food. The first read only sets the baseline: usage from before install is not a meal.
   if (before) {
-    const sessionRise = rise(
-      before.short,
-      snapshot.short,
-      sessionWasReset(before.short, snapshot.short, now),
-    );
     const weekly = weekRise(before.long, snapshot.long, weekEnded);
+    // With no session limit, the week is the pet's stomach and warms the egg (RULES.md).
+    const noSession = snapshot.short === null;
+    const sessionRise =
+      before.short && snapshot.short
+        ? rise(before.short, snapshot.short, sessionWasReset(before.short, snapshot.short, now))
+        : 0;
+    const bite = noSession ? weekly : sessionRise;
 
-    if (sessionRise > 0 || weekly > 0) {
+    if (bite > 0 || weekly > 0) {
       state.lastMealAt = at;
       state.hungerMs = 0;
-      state.lastBite = { at, points: sessionRise };
-      events.push({ type: "ate", at, points: sessionRise });
+      state.lastBite = { at, points: bite };
+      events.push(
+        noSession
+          ? { type: "ate", at, points: bite, of: "week" }
+          : { type: "ate", at, points: bite },
+      );
 
       if (state.ranAway) {
         state.ranAway = false;
@@ -132,7 +139,8 @@ export function step(previous: PetState, snapshot: UsageSnapshot, settings: Sett
       }
 
       if (state.hatchedAt === null) {
-        state.warmth = Math.min(RULES.hatchWarmth, state.warmth + sessionRise);
+        const warmth = noSession ? weekly * RULES.warmthPerWeekPoint : sessionRise;
+        state.warmth = Math.min(RULES.hatchWarmth, state.warmth + warmth);
         if (state.warmth >= RULES.hatchWarmth) {
           state.hatchedAt = at;
           events.push({ type: "hatched", at });

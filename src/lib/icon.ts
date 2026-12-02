@@ -3,7 +3,7 @@
 
 import { describeView } from "./pet/describe";
 import type { PetState } from "./pet/state";
-import { currentWindow, type PetView } from "./pet/view";
+import { type PetView, stomachWindow } from "./pet/view";
 import { eggSprite, faceSprite, lostFaceSprite, type Sprite, sprite } from "./sprites/sprites";
 
 export type BadgeTone = "food" | "lost";
@@ -54,7 +54,7 @@ export function toolbarIcon(view: PetView, pet: PetState, now: Date): ToolbarIco
   const face = faceSprite(view.stage, view.mood);
   if (view.mood === "hungry") return icon(face, "!");
   if (view.mood === "stuffed") return icon(face, "zz");
-  const session = currentWindow(pet.reading?.short, now);
+  const session = stomachWindow(pet.reading, now);
   return icon(face, String(Math.round(session.percent)));
 }
 

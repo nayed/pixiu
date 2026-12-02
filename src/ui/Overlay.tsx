@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { RULES, type Settings } from "@/lib/pet/config";
 import { growthOf } from "@/lib/pet/growth";
 import type { PetState } from "@/lib/pet/state";
-import { currentWindow, type PetView, type Stage, viewPet } from "@/lib/pet/view";
+import { type PetView, type Stage, stomachWindow, viewPet } from "@/lib/pet/view";
 import {
   BLINK_ROW,
   bodySprite,
@@ -350,7 +350,7 @@ function Card(props: OverlayProps & { view: PetView }) {
 
   if (view.name === null) return <NameCard baby={view.stage === "baby"} onName={onName} />;
 
-  const session = currentWindow(pet.reading?.short, now);
+  const session = stomachWindow(pet.reading, now);
   const growth = growthOf(pet);
   const cookies = Math.max(0, Math.min(10, Math.round(session.percent / 10)));
   return (

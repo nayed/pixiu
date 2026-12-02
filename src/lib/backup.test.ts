@@ -43,6 +43,13 @@ describe("backup", () => {
     expect(restored?.pet).toEqual({ ...rest, version: 4, lastBirthday: null });
   });
 
+  it("accepts a reading with no session, from an account with no session limit", () => {
+    const pet = grownPet();
+    const reading = pet.reading?.ok ? { ...pet.reading, short: null } : null;
+    const backup = createBackup({ ...pet, reading }, undefined, undefined, NOW);
+    expect(validateBackup(JSON.parse(JSON.stringify(backup)))?.pet.reading).toEqual(reading);
+  });
+
   it("keeps the pet when the settings and the log are missing or broken", () => {
     const backup = { ...createBackup(grownPet(), undefined, undefined, NOW), log: "nope" };
     const restored = validateBackup(JSON.parse(JSON.stringify(backup)));

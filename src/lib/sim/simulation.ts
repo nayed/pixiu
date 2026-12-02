@@ -60,3 +60,12 @@ export function setFailure(
 ): Simulation {
   return poll({ ...sim, fake: { ...sim.fake, failure } }, settings);
 }
+
+/** Switches the pretend account between having a session limit and not, then polls. */
+export function setSessionLimit(
+  sim: Simulation,
+  sessionLimit: boolean,
+  settings: Settings,
+): Simulation {
+  return poll({ ...sim, fake: { ...sim.fake, sessionLimit } }, settings);
+}

@@ -18,6 +18,7 @@ import {
   type Mood,
   type PetView,
   type Stage,
+  stomachWindow,
   thinWeeks,
   viewPet,
 } from "@/lib/pet/view";
@@ -305,7 +306,8 @@ function Egg(props: {
       : warmth > 0
         ? "Using Claude warms the egg. It hatches at 100%, and you name it then."
         : "Send a message to start warming the egg. It hatches at 100%.";
-  const session = currentWindow(pet.reading?.short, now);
+  // Null on an account with no session limit, where the week alone warms the egg.
+  const session = pet.reading?.short ? currentWindow(pet.reading.short, now) : null;
   const week = currentWindow(pet.reading?.long, now);
 
   return (
@@ -320,7 +322,7 @@ function Egg(props: {
       {/* Before the first read there are no numbers yet, and 0% would say nothing was used. */}
       {pet.reading && (
         <div class="px-section">
-          <UsageRow label="Session" window={session} now={now} color="var(--food)" />
+          {session && <UsageRow label="Session" window={session} now={now} color="var(--food)" />}
           <UsageRow
             label="This week"
             window={week}
@@ -527,10 +529,10 @@ const NAP_SPOT: Record<Stage, { left: number; top: number }> = {
 /** The mouth's top row, where the cookie being eaten sits. */
 const MOUTH_ROW: Record<Stage, number> = { baby: 10, child: 8, teen: 8, adult: 8 };
 
-function foodNote(mood: Mood, pet: PetState, session: UsageWindow, now: Date): string {
+function foodNote(mood: Mood, pet: PetState, stomach: UsageWindow, now: Date): string {
   if (mood === "stuffed") {
-    return session.resetsAt
-      ? `Full. Napping for ${timeLeftText(session.resetsAt, now)}`
+    return stomach.resetsAt
+      ? `Full. Napping for ${timeLeftText(stomach.resetsAt, now)}`
       : "Full. Napping";
   }
   if (mood === "hungry") return "Not eating. Send a message to feed it";
@@ -540,7 +542,9 @@ function foodNote(mood: Mood, pet: PetState, session: UsageWindow, now: Date): s
       ? `Underfed for ${weeks} weeks. Meals fix it`
       : "Underfed lately. Meals fix it";
   }
-  if (session.resetsAt) return `Session resets in ${timeLeftText(session.resetsAt, now)}`;
+  // With no session limit the stomach is the week, whose reset has its own row below.
+  if (pet.reading?.short === null) return "No session limit on your plan";
+  if (stomach.resetsAt) return `Session resets in ${timeLeftText(stomach.resetsAt, now)}`;
   return "No session running";
 }
 
@@ -562,7 +566,8 @@ function Pet(props: {
   children?: ComponentChildren;
 }) {
   const { pet, now, name, stage, mood, celebrating } = props;
-  const session = currentWindow(pet.reading?.short, now);
+  const stomach = stomachWindow(pet.reading, now);
+  const perWeek = pet.reading?.short === null;
   const top = actorTop(stage);
 
   const motion = mood === "stuffed" ? "px-napping" : mood === "eating" ? "px-eating" : "";
@@ -575,7 +580,7 @@ function Pet(props: {
       ? "px-hop"
       : `px-bob px-up ${motion}`;
 
-  const cookies = Math.max(0, Math.min(10, Math.round(session.percent / 10)));
+  const cookies = Math.max(0, Math.min(10, Math.round(stomach.percent / 10)));
   // A meal can arrive as several cookies at once. The new ones drop in one after another.
   const fresh = mood === "eating" ? Math.max(1, Math.round((pet.lastBite?.points ?? 0) / 10)) : 0;
   const firstFresh = cookies - Math.min(fresh, cookies);
@@ -630,8 +635,8 @@ function Pet(props: {
 
       <div class="px-section">
         <div class="px-row">
-          <h2>Food this session</h2>
-          <span class="px-food-number">{Math.round(session.percent)}%</span>
+          <h2>{perWeek ? "Food this week" : "Food this session"}</h2>
+          <span class="px-food-number">{Math.round(stomach.percent)}%</span>
         </div>
         <div class="px-cookies" aria-hidden="true">
           {Array.from({ length: 10 }, (_, index) => (
@@ -644,7 +649,7 @@ function Pet(props: {
             </div>
           ))}
         </div>
-        <p class="px-dim">{foodNote(mood, pet, session, now)}</p>
+        <p class="px-dim">{foodNote(mood, pet, stomach, now)}</p>
       </div>
 
       <div class="px-row">

@@ -52,7 +52,7 @@ function isReading(value: unknown): boolean {
     isRecord(value) &&
     value.ok === true &&
     isTime(value.readAt) &&
-    isWindow(value.short) &&
+    (value.short === null || isWindow(value.short)) &&
     isWindow(value.long)
   );
 }

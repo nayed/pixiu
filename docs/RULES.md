@@ -8,6 +8,7 @@ The pet logic sees only this, refreshed on each poll:
 
 - `session.percent`: 0 to 100, whole numbers in every sample seen.
 - `session.resetsAt`: a time, or empty when no session is running.
+- The whole session is missing on an account with no session limit. See "Plans with no session limit" below.
 - `week.percent`: 0 to 100.
 - `week.resetsAt`: a time.
 - Whether the read succeeded.
@@ -64,6 +65,7 @@ The age boundaries for child, teen, and adult were Claude's suggestion to match 
 - **Decided:** a new install starts with an egg.
 - **Decided:** warmth is usage since install, counted in session points.
 - **Decided (Nayed, 2026-11-27):** the egg hatches after three cookies' worth of usage, 30% of a session. It was one cookie, 10%, through 0.2.0. An egg already warming keeps the same share of the way to hatching (its warmth is tripled), so its cracks stay as they were.
+- **Decided (Nayed, 2026-12-02):** on an account with no session limit, each point the weekly percent rises is 10 warmth, so the egg hatches after about 3% of the week. That is roughly the effort of 30% of a session on other plans.
 - **Decided:** warmth never drops. If the user stops for a day, the egg waits.
 - **Proposed:** the egg shows three states: no cracks (nothing used yet), one small crack (warming), cracked all the way across (about to hatch). It sits still when new, wobbles occasionally while warming, and wobbles fast when about to hatch.
 - **Built:** the first crack appears at 40% warmth and the full crack at 90%, the samples the mockups used.
@@ -114,11 +116,17 @@ The age boundaries for child, teen, and adult were Claude's suggestion to match 
 - **Proposed:** the popup shows how long ago the pet last saw usage ("last seen 12 min ago" in the mockup).
 - **Built:** all three, as proposed. The pause starts at the first failed read, so the waking hours before it still count: a laptop that wakes up before its network does not lose the hours it was shut.
 
+## Plans with no session limit
+
+- **Decided (Nayed, 2026-12-02):** some accounts have no five-hour limit. Their usage read has no session at all, which is different from a session that is not running (that one is still there, at 0% with no reset time).
+- **Decided:** on such an account the week stands in for the session. Its percent fills the stomach: the Food row and the cookies, the number on the badge, and the stuffed nap when the week is full. The popup says "Food this week" and hides the Session row on the egg.
+- **Decided:** the weekly rise warms the egg, at 10 warmth a point (see Hatching), and still earns XP once hatched.
+- **Built** as decided. An account that gains or loses a session limit switches over on the next read.
+
 ## Not defined yet
 
 - **Usage credits.** With usage credits turned on, usage continues past 100% of a limit. What a stuffed pet does then is open. The test account had credits off.
 - **The Fable weekly limit.** Some plans have a separate weekly limit scoped to one model. **Proposed:** ignore it. **Built:** ignored; the pet reads only the weekly limit for all models.
-- **Plans with no session limit.** Some accounts have no five-hour limit. Behavior is open. **Built, for now:** a missing session reads as no session running, so warmth never rises and the egg never hatches.
 - **Reset credits.** Claude lets a user reset a limit early. The pet would see the percent drop to zero before the scheduled time. **Built:** treated like a normal reset. Usage after an early session reset counts as food. For the week, a drop counts as a new week when Claude reports a later reset time; see Growth and age.
 
 ## Later, not version one

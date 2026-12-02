@@ -1,7 +1,7 @@
 // What the pet looks like right now. Every surface renders from this, so the popup and the
 // toolbar icon can never disagree. Derived from the state and the clock; nothing is stored.
 
-import type { UsageFailureReason, UsageWindow } from "../usage/snapshot";
+import type { UsageFailureReason, UsageReading, UsageWindow } from "../usage/snapshot";
 import { awakeMs } from "./awake";
 import { RULES, type Settings } from "./config";
 import type { PetState } from "./state";
@@ -51,6 +51,14 @@ export function currentWindow(window: UsageWindow | undefined, now: Date): Usage
   return window;
 }
 
+/**
+ * The window that fills the pet's stomach: the session, or the week on an account with no
+ * session limit (RULES.md, Plans with no session limit).
+ */
+export function stomachWindow(reading: UsageReading | null | undefined, now: Date): UsageWindow {
+  return currentWindow(reading ? (reading.short ?? reading.long) : undefined, now);
+}
+
 /** Waking time since the last meal. Stands still while the pet can't see usage. */
 export function hungerMs(state: PetState, now: Date, settings: Settings): number {
   if (state.blind || !state.reading) return state.hungerMs;
@@ -87,7 +95,7 @@ function moodFor(state: PetState, stage: Stage, now: Date, settings: Settings): 
   const sinceBite = state.lastBite ? time - Date.parse(state.lastBite.at) : -1;
   if (sinceBite >= 0 && sinceBite < RULES.eatingMs) return "eating";
 
-  if (currentWindow(state.reading?.short, now).percent >= 100) return "stuffed";
+  if (stomachWindow(state.reading, now).percent >= 100) return "stuffed";
 
   if (hungerMs(state, now, settings) >= RULES.hungryAfterMs) return "hungry";
   // Babies never sulk (RULES.md, Moods), even though with XP the baby stage can last more than a week.
