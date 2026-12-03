@@ -116,6 +116,14 @@ The age boundaries for child, teen, and adult were Claude's suggestion to match 
 - **Proposed:** the popup shows how long ago the pet last saw usage ("last seen 12 min ago" in the mockup).
 - **Built:** all three, as proposed. The pause starts at the first failed read, so the waking hours before it still count: a laptop that wakes up before its network does not lose the hours it was shut.
 
+## Usage credits
+
+- **Decided (Nayed, 2026-12-03):** with usage credits turned on, usage continues past 100% of a limit. Past 100% the pet gets extra helpings, with no penalty: it stays stuffed and keeps napping, and the badge stays `zz`. Usage past 100% is still a meal, so it resets hunger, and the ten cookies stay full.
+- **Decided:** the meal that takes it past 100% wakes it to eat as usual. Only meals eaten when it was already full let it sleep on.
+- **Decided:** the popup's food line shows the overflow, for example "100% + 30% extra. Napping for 2 h".
+- **Decided:** weekly usage past 100% keeps earning XP, 1 XP a point as always.
+- **Built** as decided. The test account had credits off, so this follows the shape of the response, not an observed read.
+
 ## Plans with no session limit
 
 - **Decided (Nayed, 2026-12-02):** some accounts have no five-hour limit. Their usage read has no session at all, which is different from a session that is not running (that one is still there, at 0% with no reset time).
@@ -125,7 +133,6 @@ The age boundaries for child, teen, and adult were Claude's suggestion to match 
 
 ## Not defined yet
 
-- **Usage credits.** With usage credits turned on, usage continues past 100% of a limit. What a stuffed pet does then is open. The test account had credits off.
 - **The Fable weekly limit.** Some plans have a separate weekly limit scoped to one model. **Proposed:** ignore it. **Built:** ignored; the pet reads only the weekly limit for all models.
 - **Reset credits.** Claude lets a user reset a limit early. The pet would see the percent drop to zero before the scheduled time. **Built:** treated like a normal reset. Usage after an early session reset counts as food. For the week, a drop counts as a new week when Claude reports a later reset time; see Growth and age.
 

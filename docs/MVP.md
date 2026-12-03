@@ -42,9 +42,9 @@ Ask Nayed before building anything that depends on these.
 8. **Egg crack thresholds.** The warmth values for the first crack and the full crack. **Built:** 40% and 90%.
 9. **Polling interval.** 5 minutes is proposed. 2 minutes worked for an hour in testing. **Settled:** every 5 minutes, and every 30 seconds while a claude.ai tab is in front and in use.
 10. **Paused time during an outage.** Proposed: the pet does not get hungry while it can't reach Claude. **Built** as proposed.
-11. **Badge text.** The `62`, `!`, `zz`, `?` scheme is proposed. **Built** as proposed.
+11. **Badge text.** The `62`, `!`, `zz`, `?` scheme is proposed. **Built** as proposed. Since 2026-12-03 the number takes the ruler's colors.
 12. **Settings.** The popup has a settings button and promises renaming there. Nothing else in settings is designed. **Built:** renaming, sleeping hours, a link to the backup page, which exports the pet to a file and imports it again, the extension's version at the bottom right, and a Debug page link in debug builds.
-13. **Usage credits.** What a stuffed pet does when usage continues past 100%. Still open.
+13. **Usage credits.** **Settled (2026-12-03):** extra helpings. Past 100% the pet stays stuffed and napping with no penalty, the popup shows the overflow as "100% + 30% extra", and weekly usage past 100% keeps earning XP. See RULES.md.
 14. **Accounts with no session limit.** **Settled (2026-12-02):** the week stands in for the session. Each weekly point is 10 warmth, so the egg hatches after about 3% of the week, and the weekly percent fills the stomach. See RULES.md.
 15. **Early limit resets.** Proposed: treat like a normal reset. **Built:** treated like a normal reset.
 

@@ -31,7 +31,7 @@ Color pixel art on dark navy panels. Hard edges, no rounded corners, no gradient
 | Can't-reach sky, ground, ground edge | `#d5d9e0`, `#a9b0a6`, `#8b9388` |
 | Eggshell, shell shade | `#fff6dc`, `#e6d3a3` |
 
-Food is orange and growth is blue everywhere. The two also differ in lightness, so they stay distinguishable without color. The weekly ruler is the exception: it turns from green to blue, yellow, and red as the week fills, and its percent is always written above it, so the color is never the only signal.
+Food is orange and growth is blue everywhere. The two also differ in lightness, so they stay distinguishable without color. The weekly ruler is the exception: it turns from green to blue, yellow, and red as the week fills, and its percent is always written above it, so the color is never the only signal. The toolbar badge's number uses the same colors, for the same reason.
 
 ### Type
 
@@ -137,7 +137,7 @@ See `artboards/*-toolbar-icon.png`. The icon is the face sprite for the pet's st
 | First run (account not found yet) | `!` |
 | Ran away, egg (account found) | None |
 
-The badge text is **Proposed**, and built as proposed. On a birthday the badge stays the same and the tooltip adds "Birthday today!". The dark outline disappears on dark toolbars, but the body color carries the shape. Check the icons on both light and dark themes.
+The badge text is **Proposed**, and built as proposed. **Decided (Nayed, 2026-12-03):** the number's background takes the weekly ruler's colors for its own percent: green under 25%, blue from 25%, yellow from 75%, red from 90%. `!` and `zz` stay orange, and `?` gray. On a birthday the badge stays the same and the tooltip adds "Birthday today!". The dark outline disappears on dark toolbars, but the body color carries the shape. Check the icons on both light and dark themes.
 
 ### On-page overlay
 

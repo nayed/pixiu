@@ -75,7 +75,7 @@ How to read it:
 - **Percentages were whole numbers** in every sample. Do not rely on finer steps.
 - **`weekly_scoped`** is a separate weekly limit for one model. Proposed: ignore it. Built: ignored.
 - **`seven_day_breakdown`** splits the week's usage by product. The rows are shares that add up to 100. Not needed for version one.
-- **`extra_usage`** describes usage credits. The test account had them off.
+- **`extra_usage`** describes usage credits. The test account had them off. With them on, `percent` can go past 100; the adapter keeps it as is, and RULES.md says what the pet does.
 - **What `is_active` means is unknown.** Do not build on it.
 
 The full response also contains more than twenty fields with placeholder-style names (`amber_cistern`, `granite_teacup`, and so on), all null in the test. That suggests the shape is edited often. Treat every field as possibly missing, and never fail hard on an unexpected shape.
