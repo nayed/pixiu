@@ -1,6 +1,6 @@
 {
   "name": "pixiu",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "A Chrome extension that shows your Claude plan usage as a virtual pet.",
   "license": "MIT",
