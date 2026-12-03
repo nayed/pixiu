@@ -25,18 +25,27 @@ function rise(previous: UsageWindow, current: UsageWindow, wasReset: boolean): n
 
 /**
  * How far the weekly percent rose since the previous read, which is the XP earned. A drop is a
- * new week only when the week has ended or Claude reports a later reset time, as after an early
- * reset of everyone's limits. Any other drop is a correction, and a correction earns nothing:
+ * new week only when the week has ended, on time or early (see weekResetEarly). Any other drop
+ * is a correction, and a correction earns nothing:
  * XP is kept for good, so counting it as fresh usage would hand out XP that was never earned.
  */
 function weekRise(previous: UsageWindow, current: UsageWindow, weekEnded: boolean): number {
   if (weekEnded) return current.percent;
-  if (current.percent >= previous.percent) return current.percent - previous.percent;
-  const resetMovedLater =
+  return current.percent >= previous.percent ? current.percent - previous.percent : 0;
+}
+
+/**
+ * True when the week was reset early, as after an early reset of everyone's limits or a reset
+ * credit: the percent dropped and Claude now reports a later reset time. It is a new week like
+ * any other, for XP and for the care rules.
+ */
+function weekResetEarly(previous: UsageWindow, current: UsageWindow): boolean {
+  return (
+    current.percent < previous.percent &&
     previous.resetsAt !== null &&
     current.resetsAt !== null &&
-    Date.parse(current.resetsAt) > Date.parse(previous.resetsAt);
-  return resetMovedLater ? current.percent : 0;
+    Date.parse(current.resetsAt) > Date.parse(previous.resetsAt)
+  );
 }
 
 /** True when the window the previous read saw has ended and the new read shows a different one. */
@@ -89,11 +98,14 @@ export function step(previous: PetState, snapshot: UsageSnapshot, settings: Sett
 
   // The weekly reset closes the week for the care rules. It is not a birthday: ages are
   // bought with XP, below.
-  const weekEnded = weekHasEnded(state, snapshot, now);
+  const weekEnded =
+    weekHasEnded(state, snapshot, now) ||
+    (before !== null && weekResetEarly(before.long, snapshot.long));
   if (weekEnded && state.weekEndsAt !== null) {
     const ended = Date.parse(state.weekEndsAt);
-    // More than one week can pass between reads, for example while the browser is closed.
-    const weeksPassed = 1 + Math.floor((now - ended) / WEEK_MS);
+    // More than one week can pass between reads, for example while the browser is closed. After
+    // an early reset this is 0, and the reported reset time below sets the new end.
+    const weeksPassed = Math.max(0, 1 + Math.floor((now - ended) / WEEK_MS));
     if (state.hatchedAt !== null) {
       // Only the week the pet watched goes into its history. Weeks it never saw are not
       // held against it, because usage from other devices may have happened unseen.
