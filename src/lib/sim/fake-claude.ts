@@ -42,9 +42,13 @@ export function advance(fake: FakeClaude, ms: number): FakeClaude {
   return { ...fake, now, session, week };
 }
 
-/** Uses Claude: adds session points, up to the session limit, and the matching weekly share. */
-export function use(fake: FakeClaude, sessionPoints: number): FakeClaude {
-  const points = Math.max(0, Math.min(sessionPoints, 100 - fake.session.percent));
+/**
+ * Uses Claude: adds session points and the matching weekly share. Stops at the session limit,
+ * unless usage credits are on, which let usage go past 100%.
+ */
+export function use(fake: FakeClaude, sessionPoints: number, credits = false): FakeClaude {
+  const room = credits ? Number.POSITIVE_INFINITY : 100 - fake.session.percent;
+  const points = Math.max(0, Math.min(sessionPoints, room));
   if (points === 0) return fake;
   return {
     ...fake,
@@ -54,7 +58,9 @@ export function use(fake: FakeClaude, sessionPoints: number): FakeClaude {
     },
     week: {
       ...fake.week,
-      percent: Math.min(100, fake.week.percent + points * WEEK_POINTS_PER_SESSION_POINT),
+      percent: credits
+        ? fake.week.percent + points * WEEK_POINTS_PER_SESSION_POINT
+        : Math.min(100, fake.week.percent + points * WEEK_POINTS_PER_SESSION_POINT),
     },
   };
 }

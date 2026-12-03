@@ -47,6 +47,15 @@ export function feed(sim: Simulation, sessionPoints: number, settings: Settings)
   return poll({ ...sim, fake: use(sim.fake, sessionPoints) }, settings);
 }
 
+/** Uses Claude on usage credits, past the limits, then polls. */
+export function feedCredits(
+  sim: Simulation,
+  sessionPoints: number,
+  settings: Settings,
+): Simulation {
+  return poll({ ...sim, fake: use(sim.fake, sessionPoints, true) }, settings);
+}
+
 /** Adds weekly points without touching the session, then polls. A quick way to earn XP. */
 export function feedWeek(sim: Simulation, weekPoints: number, settings: Settings): Simulation {
   return poll({ ...sim, fake: useWeek(sim.fake, weekPoints) }, settings);
