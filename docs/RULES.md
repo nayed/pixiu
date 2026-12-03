@@ -6,10 +6,10 @@ Status words (Decided, Proposed, Open, Built, Replaced) are explained in README.
 
 The pet logic sees only this, refreshed on each poll:
 
-- `session.percent`: 0 to 100, whole numbers in every sample seen.
+- `session.percent`: 0 to 100, or more with usage credits (see Usage credits). Whole numbers in every sample seen.
 - `session.resetsAt`: a time, or empty when no session is running.
 - The whole session is missing on an account with no session limit. See "Plans with no session limit" below.
-- `week.percent`: 0 to 100.
+- `week.percent`: 0 to 100, or more with usage credits.
 - `week.resetsAt`: a time.
 - Whether the read succeeded.
 
@@ -63,9 +63,9 @@ The age boundaries for child, teen, and adult were Claude's suggestion to match 
 ## The egg
 
 - **Decided:** a new install starts with an egg.
-- **Decided:** warmth is usage since install, counted in session points.
+- **Decided:** warmth is usage since install, counted in session points, or 10 per weekly point on an account with no session limit.
 - **Decided (Nayed, 2026-11-27):** the egg hatches after three cookies' worth of usage, 30% of a session. It was one cookie, 10%, through 0.2.0. An egg already warming keeps the same share of the way to hatching (its warmth is tripled), so its cracks stay as they were.
-- **Decided (Nayed, 2026-12-02):** on an account with no session limit, each point the weekly percent rises is 10 warmth, so the egg hatches after about 3% of the week. That is roughly the effort of 30% of a session on other plans.
+- **Decided (Nayed, 2026-12-02):** on an account with no session limit, each point the weekly percent rises is 10 warmth, so the egg hatches after about 3% of the week. That is a little quicker than with a session limit: on the Pro account of the data test, a full session was about 18% of the week (DATA.md), so 30% of a session is about 5% of the week. How much a week holds without a session limit is unknown, so the egg errs on the short side.
 - **Decided:** warmth never drops. If the user stops for a day, the egg waits.
 - **Proposed:** the egg shows three states: no cracks (nothing used yet), one small crack (warming), cracked all the way across (about to hatch). It sits still when new, wobbles occasionally while warming, and wobbles fast when about to hatch.
 - **Built:** the first crack appears at 40% warmth and the full crack at 90%, the samples the mockups used.
@@ -120,7 +120,7 @@ The age boundaries for child, teen, and adult were Claude's suggestion to match 
 
 - **Decided (Nayed, 2026-12-03):** with usage credits turned on, usage continues past 100% of a limit. Past 100% the pet gets extra helpings, with no penalty: it stays stuffed and keeps napping, and the badge stays `zz`. Usage past 100% is still a meal, so it resets hunger, and the ten cookies stay full.
 - **Decided:** the meal that takes it past 100% wakes it to eat as usual. Only meals eaten when it was already full let it sleep on.
-- **Decided:** the popup's food line shows the overflow, for example "100% + 30% extra. Napping for 2 h".
+- **Decided:** the popup's food line shows the overflow, for example "100% + 30% extra. Napping for 2 h 10 min".
 - **Decided:** weekly usage past 100% keeps earning XP, 1 XP a point as always.
 - **Built** as decided. The test account had credits off, so this follows the shape of the response, not an observed read.
 
@@ -128,7 +128,7 @@ The age boundaries for child, teen, and adult were Claude's suggestion to match 
 
 - **Decided (Nayed, 2026-12-02):** some accounts have no five-hour limit. Their usage read has no session at all, which is different from a session that is not running (that one is still there, at 0% with no reset time).
 - **Decided:** on such an account the week stands in for the session. Its percent fills the stomach: the Food row and the cookies, the number on the badge, and the stuffed nap when the week is full. The popup says "Food this week" and hides the Session row on the egg.
-- **Decided:** the weekly rise warms the egg, at 10 warmth a point (see Hatching), and still earns XP once hatched.
+- **Decided:** the weekly rise warms the egg, at 10 warmth a point (see The egg), and still earns XP once hatched.
 - **Built** as decided. An account that gains or loses a session limit switches over on the next read.
 
 ## Not defined yet
