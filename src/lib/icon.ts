@@ -19,14 +19,15 @@ export type ToolbarIcon = {
   title: string;
 };
 
-// The ruler colors, light enough for the dark badge text.
+// The ruler's four colors, in shades light enough for the dark badge text: each passes 4.5:1
+// against it. Blue and red are lighter than the ruler's own (#2b6fd0, #d93b3b).
 export const BADGE_COLORS: Record<BadgeTone, string> = {
   attention: "#ff9a3c",
   lost: "#c2c4cf",
   green: "#4fa354",
   blue: "#4aa8ff",
   yellow: "#f0b429",
-  red: "#d93b3b",
+  red: "#ff5c5c",
 };
 export const BADGE_TEXT_COLOR = "#1d1b2e";
 
