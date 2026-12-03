@@ -525,9 +525,12 @@ const MOUTH_ROW: Record<Stage, number> = { baby: 10, child: 8, teen: 8, adult: 8
 
 function foodNote(mood: Mood, pet: PetState, stomach: UsageWindow, now: Date): string {
   if (mood === "stuffed") {
+    // Usage credits let usage go past 100%: extra helpings, with no penalty.
+    const extra = Math.round(stomach.percent) - 100;
+    const full = extra > 0 ? `100% + ${extra}% extra` : "Full";
     return stomach.resetsAt
-      ? `Full. Napping for ${timeLeftText(stomach.resetsAt, now)}`
-      : "Full. Napping";
+      ? `${full}. Napping for ${timeLeftText(stomach.resetsAt, now)}`
+      : `${full}. Napping`;
   }
   if (mood === "hungry") return "Not eating. Send a message to feed it";
   if (mood === "sulky") {

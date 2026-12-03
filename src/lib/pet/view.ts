@@ -91,11 +91,14 @@ export function thinWeeks(state: PetState): number {
 function moodFor(state: PetState, stage: Stage, now: Date, settings: Settings): Mood {
   const time = now.getTime();
 
+  const full = stomachWindow(state.reading, now).percent;
   // A bite dated in the future means the clock was set back; it is not being eaten now.
   const sinceBite = state.lastBite ? time - Date.parse(state.lastBite.at) : -1;
-  if (sinceBite >= 0 && sinceBite < RULES.eatingMs) return "eating";
+  // Extra helpings on usage credits, eaten when it was already full, don't wake it up.
+  const alreadyFull = full - (state.lastBite?.points ?? 0) >= 100;
+  if (sinceBite >= 0 && sinceBite < RULES.eatingMs && !alreadyFull) return "eating";
 
-  if (stomachWindow(state.reading, now).percent >= 100) return "stuffed";
+  if (full >= 100) return "stuffed";
 
   if (hungerMs(state, now, settings) >= RULES.hungryAfterMs) return "hungry";
   // Babies never sulk (RULES.md, Moods), even though with XP the baby stage can last more than a week.
