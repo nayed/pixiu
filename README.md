@@ -74,6 +74,7 @@ Then load `.output/chrome-mv3` as in steps 2 to 5 above.
 | `src/lib/sim/`                          | A fake Claude and clock, for the tests and the debug page.                           |
 | `src/lib/backup.ts`                     | The backup file format: export, validation, and import.                              |
 | `src/lib/icon.ts`, `src/lib/toolbar.ts` | Which icon and badge to show, and putting them on the toolbar.                       |
+| `src/lib/ruler.ts`                      | The ruler's four color levels, shared by the popup and the badge.                    |
 | `src/lib/store.ts`                      | The one place that reads and writes `chrome.storage.local`.                          |
 
 ## License

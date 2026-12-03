@@ -20,6 +20,7 @@ Color pixel art on dark navy panels. Hard edges, no rounded corners, no gradient
 | Growth (XP) | `#4aa8ff` on dark, `#2b6fd0` on the sky, number text `#8cc8ff` |
 | Egg warmth fill on the sky | `#e8590c` |
 | Weekly ruler fill on the sky | Green `#4fa354` under 25%, blue `#2b6fd0` from 25%, yellow `#f0b429` from 75%, red `#d93b3b` from 90% |
+| Toolbar badge, with text `#1d1b2e` | Number: the ruler's levels in lighter shades for contrast: green `#4fa354`, blue `#4aa8ff`, yellow `#f0b429`, red `#ff5c5c`. `!` and `zz` orange `#ff9a3c`, `?` gray `#c2c4cf` |
 | Scene sky | `#bfe8f2` |
 | Scene grass, grass edge | `#7cc96b`, `#4fa354` |
 | Pet body, body shade | `#5cc8a0`, `#3a9e7c` |
@@ -31,7 +32,7 @@ Color pixel art on dark navy panels. Hard edges, no rounded corners, no gradient
 | Can't-reach sky, ground, ground edge | `#d5d9e0`, `#a9b0a6`, `#8b9388` |
 | Eggshell, shell shade | `#fff6dc`, `#e6d3a3` |
 
-Food is orange and growth is blue everywhere. The two also differ in lightness, so they stay distinguishable without color. The weekly ruler is the exception: it turns from green to blue, yellow, and red as the week fills, and its percent is always written above it, so the color is never the only signal. The toolbar badge's number uses the same colors, for the same reason.
+Food is orange and growth is blue everywhere. The two also differ in lightness, so they stay distinguishable without color. The weekly ruler is the exception: it turns from green to blue, yellow, and red as the week fills, and its percent is always written above it, so the color is never the only signal. The toolbar badge's number uses the same levels, for the same reason, with a lighter blue and red so its dark text stays readable.
 
 ### Type
 
@@ -114,12 +115,12 @@ See `artboards/*-popup.png`. Top to bottom:
 
 1. The pet's name and age, with a settings button.
 2. The scene: sky, grass, the pet at 8x, and the ruler with the weekly percent, colored by how full the week is.
-3. "Food this session" with the percent, ten cookies, and one line saying what is happening or what to do.
+3. "Food this session" with the percent, ten cookies, and one line saying what is happening or what to do. On an account with no session limit it is "Food this week", the weekly percent fills the cookies, and the line says "No session limit on your plan". Past 100% on usage credits, the line shows the overflow, for example "100% + 30% extra".
 4. "Growth to age 2" with the XP earned toward it and what it costs, for example "34 / 60 XP". It replaced "Growth this week" with the time until the next birthday when aging moved to XP.
 5. "This week" with the time until the weekly reset, for example "resets in 5 h 21 min".
 6. A switch to show or hide the pet on the Claude page.
 
-Variants: the first run (the egg and an "Open Claude" button, before the account is found), the egg (warmth thermometer in place of the ruler, a line saying what it measures, and the session and weekly usage as two rows with ten-segment bars: food orange for the session, the ruler colors for the week, once Pixiu has read usage at least once; no cookies), hatching (name field and a "Say hello" button), ran away (the note left on the grass), a birthday (for 24 hours: "Happy birthday!" or the new stage written on the grass, sparkles, and a hop; see `artboards/birthday-popup.png` and `artboards/grew-up-popup.png`), and can't reach Claude (gray scene, a reason, and an "Open Claude" button when signed out). Settings hold renaming, sleeping hours, links to the backup page and (in debug builds) the debug page, and the version at the bottom right.
+Variants: the first run (the egg and an "Open Claude" button, before the account is found), the egg (warmth thermometer in place of the ruler, a line saying what it measures, and the session and weekly usage as two rows with ten-segment bars: food orange for the session, the ruler colors for the week, once Pixiu has read usage at least once; no cookies; with no session limit, only the week's row), hatching (name field and a "Say hello" button), ran away (the note left on the grass), a birthday (for 24 hours: "Happy birthday!" or the new stage written on the grass, sparkles, and a hop; see `artboards/birthday-popup.png` and `artboards/grew-up-popup.png`), and can't reach Claude (gray scene, a reason, and an "Open Claude" button when signed out). Settings hold renaming, sleeping hours, links to the backup page and (in debug builds) the debug page, and the version at the bottom right.
 
 Keep the text short. An earlier version had a status sentence that repeated what the face already showed, and it was removed.
 
@@ -129,7 +130,7 @@ See `artboards/*-toolbar-icon.png`. The icon is the face sprite for the pet's st
 
 | State | Badge |
 |---|---|
-| Happy, sulky | The session percent, for example `62` |
+| Happy, sulky | The session percent, for example `62`, or the weekly percent with no session limit |
 | Hungry | `!` |
 | Stuffed | `zz` |
 | Hatched, not named yet | `!` |
@@ -137,7 +138,7 @@ See `artboards/*-toolbar-icon.png`. The icon is the face sprite for the pet's st
 | First run (account not found yet) | `!` |
 | Ran away, egg (account found) | None |
 
-The badge text is **Proposed**, and built as proposed. **Decided (Nayed, 2026-12-03):** the number's background takes the weekly ruler's colors for its own percent: green under 25%, blue from 25%, yellow from 75%, red from 90%. `!` and `zz` stay orange, and `?` gray. On a birthday the badge stays the same and the tooltip adds "Birthday today!". The dark outline disappears on dark toolbars, but the body color carries the shape. Check the icons on both light and dark themes.
+The badge text is **Proposed**, and built as proposed. **Decided (Nayed, 2026-12-03):** the number's background takes the weekly ruler's color levels for its own percent: green under 25%, blue from 25%, yellow from 75%, red from 90%, in the badge shades listed under Colors. `!` and `zz` stay orange, and `?` gray. On a birthday the badge stays the same and the tooltip adds "Birthday today!". The dark outline disappears on dark toolbars, but the body color carries the shape. Check the icons on both light and dark themes.
 
 ### On-page overlay
 

@@ -357,6 +357,27 @@ describe("XP and age", () => {
     expect(result.state.xp).toBe(2);
   });
 
+  it("closes the week on an early reset, like a normal reset", () => {
+    const early = { ...newlyHatched(), age: 1 };
+    let result = step(early, reading("2026-11-17T10:00:00Z", 40, "2026-11-19T04:00:00Z"), S);
+    result = step(result.state, reading("2026-11-17T10:05:00Z", 2, "2026-11-24T10:05:00Z"), S);
+    expect(result.state).toMatchObject({
+      weeks: [40],
+      weekPeak: 2,
+      weekEndsAt: "2026-11-24T10:05:00Z",
+    });
+  });
+
+  it("counts two empty weeks around an early reset as two", () => {
+    const early = { ...newlyHatched(), age: 1 };
+    let result = step(early, reading("2026-11-17T10:00:00Z", 2, "2026-11-19T04:00:00Z"), S);
+    result = step(result.state, reading("2026-11-17T10:05:00Z", 0, "2026-11-24T10:05:00Z"), S);
+    result = step(result.state, reading("2026-11-20T10:00:00Z", 1, "2026-11-24T10:05:00Z"), S);
+    result = step(result.state, reading("2026-11-24T10:10:00Z", 0, "2026-12-01T10:05:00Z"), S);
+    expect(result.state.weeks).toEqual([2, 1]);
+    expect(result.events.map((event) => event.type)).toContain("ran-away");
+  });
+
   it("waits for the read to confirm the reset before it closes the week", () => {
     const before = step(
       newlyHatched(),

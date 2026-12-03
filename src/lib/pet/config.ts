@@ -7,14 +7,15 @@ const HOUR_MS = 60 * MINUTE_MS;
 export const WEEK_MS = 7 * 24 * HOUR_MS;
 
 export const RULES = {
-  /** Session points the egg must eat before it hatches: three cookies. */
+  /** Warmth the egg needs to hatch: three cookies, 30 session points (RULES.md, The egg). */
   hatchWarmth: 30,
   /** Warmth at which the first crack and the full crack appear: 40% and 90% of the way. */
   firstCrackWarmth: 12,
   fullCrackWarmth: 27,
   /**
    * Warmth per weekly point on an account with no session limit, where only the week is there
-   * to warm the egg. A session is worth about a tenth of a week, so it hatches after about 3%.
+   * to warm the egg. It hatches after about 3% of the week, a little sooner than the 5% that 30%
+   * of a session was on the data test's Pro account.
    */
   warmthPerWeekPoint: 10,
 
