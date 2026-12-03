@@ -54,8 +54,19 @@ export function parseUsage(json: unknown, readAt: string): UsageSnapshot {
   if (!long) return { ok: false, readAt, reason: "changed" };
 
   // Some accounts have no five-hour limit. A session that is merely not running still has its
-  // entry (at 0%, with no reset time), so a missing one means there is no such limit.
+  // entry (at 0%, with no reset time), so only a session with no entry at all means there is no
+  // such limit. An entry that is there but unreadable means the response changed: reading it as
+  // "no session limit" would switch the pet to the weekly rules.
+  if (!short && hasSessionEntry(json)) return { ok: false, readAt, reason: "changed" };
   return { ok: true, readAt, short, long };
+}
+
+/** True when the response has a session entry, readable or not. */
+function hasSessionEntry(json: Record<string, unknown>): boolean {
+  const inLimits =
+    Array.isArray(json.limits) &&
+    json.limits.some((limit) => isRecord(limit) && limit.kind === "session");
+  return inLimits || isRecord(json.five_hour);
 }
 
 function failure(readAt: string, reason: UsageFailureReason): UsageSnapshot {

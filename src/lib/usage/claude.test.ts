@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_SETTINGS } from "../pet/config";
+import { step } from "../pet/engine";
+import { newPet } from "../pet/state";
 import { ORG_ID_PATTERN, parseUsage, readUsage } from "./claude";
 
 const READ_AT = "2026-11-16T15:00:00.000Z";
@@ -68,6 +71,28 @@ describe("parseUsage", () => {
       ok: true,
       short: null,
     });
+    const json = { limits: [sample.limits[1]], five_hour: null, seven_day: sample.seven_day };
+    expect(parseUsage(json, READ_AT)).toMatchObject({ ok: true, short: null });
+  });
+
+  // An entry that is there but unreadable is not a missing one: reading it as "no session
+  // limit" would switch the pet to the weekly rules for that read.
+  it.each([
+    ["a percent of null", { kind: "session", percent: null, resets_at: null }],
+    ["no percent at all", { kind: "session", resets_at: null }],
+    ["a percent as text", { kind: "session", percent: "22", resets_at: null }],
+    ["a reset time it can't parse", { kind: "session", percent: 22, resets_at: "soon" }],
+  ])("reports a session entry with %s as changed", (_name, session) => {
+    expect(parseUsage({ limits: [session, sample.limits[1]] }, READ_AT)).toEqual({
+      ok: false,
+      readAt: READ_AT,
+      reason: "changed",
+    });
+  });
+
+  it("reports an unreadable five_hour as changed", () => {
+    const json = { five_hour: { utilization: null }, seven_day: sample.seven_day };
+    expect(parseUsage(json, READ_AT)).toMatchObject({ ok: false, reason: "changed" });
   });
 
   it("keeps a percent above 100", () => {
@@ -149,6 +174,31 @@ describe("readUsage", () => {
     expect(await readUsage(ORG_ID, respond('{"granite_teacup":null}'), now)).toMatchObject({
       reason: "changed",
     });
+  });
+});
+
+describe("a read with an unreadable session", () => {
+  it("leaves a session account's egg as it was instead of warming it by the week", async () => {
+    const respond = (body: unknown) =>
+      (async () => new Response(JSON.stringify(body))) as typeof fetch;
+    const at = (iso: string) => () => new Date(iso);
+    const week = (percent: number) => ({ ...sample.limits[1], percent });
+    const session = { kind: "session", percent: 10, resets_at: "2026-11-16T19:00:00Z" };
+
+    const first = await readUsage(ORG_ID, respond({ limits: [session, week(2)] }), at(READ_AT));
+    let result = step(newPet(new Date(READ_AT)), first, DEFAULT_SETTINGS);
+
+    // The session entry lost its percent, and the week rose 3 points: 30 warmth on the weekly
+    // rules, enough to hatch, but only about 17% of a session.
+    const { percent: _percent, ...broken } = session;
+    const glitched = await readUsage(
+      ORG_ID,
+      respond({ limits: [broken, week(5)] }),
+      at("2026-11-16T15:05:00Z"),
+    );
+    result = step(result.state, glitched, DEFAULT_SETTINGS);
+    expect(result.events).toEqual([]);
+    expect(result.state).toMatchObject({ warmth: 0, hatchedAt: null, blind: "changed" });
   });
 });
 
