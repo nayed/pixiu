@@ -22,6 +22,7 @@ import {
   thinWeeks,
   viewPet,
 } from "@/lib/pet/view";
+import { rulerLevel } from "@/lib/ruler";
 import {
   BLINK_ROW,
   bodySprite,
@@ -229,15 +230,8 @@ function Blink({ row }: { row: number }) {
 }
 
 /** The weekly ruler's color: green with plenty of the week left, red near the limit. */
-const RULER_COLORS: [from: number, color: string][] = [
-  [90, "var(--ruler-red)"],
-  [75, "var(--ruler-yellow)"],
-  [25, "var(--ruler-blue)"],
-  [0, "var(--ruler-green)"],
-];
-
 function rulerColor(percent: number): string {
-  return RULER_COLORS.find(([from]) => percent >= from)?.[1] ?? "var(--ruler-green)";
+  return `var(--ruler-${rulerLevel(percent)})`;
 }
 
 function Meter(props: { percent: number; color: string; label: string }) {

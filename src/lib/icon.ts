@@ -4,26 +4,35 @@
 import { describeView } from "./pet/describe";
 import type { PetState } from "./pet/state";
 import { type PetView, stomachWindow } from "./pet/view";
+import { type RulerLevel, rulerLevel } from "./ruler";
 import { eggSprite, faceSprite, lostFaceSprite, type Sprite, sprite } from "./sprites/sprites";
 
-export type BadgeTone = "food" | "lost";
+/** Orange asks for attention, gray means "can't reach Claude", and a number takes the ruler's color. */
+export type BadgeTone = "attention" | "lost" | RulerLevel;
 
 export type ToolbarIcon = {
   sprite: Sprite;
   /** At most three characters, or empty for no badge. */
   badge: string;
-  /** Orange for food and attention, gray for "can't reach Claude". */
   tone: BadgeTone;
   /** The tooltip. */
   title: string;
 };
 
-export const BADGE_COLORS: Record<BadgeTone, string> = { food: "#ff9a3c", lost: "#c2c4cf" };
+// The ruler colors, light enough for the dark badge text.
+export const BADGE_COLORS: Record<BadgeTone, string> = {
+  attention: "#ff9a3c",
+  lost: "#c2c4cf",
+  green: "#4fa354",
+  blue: "#4aa8ff",
+  yellow: "#f0b429",
+  red: "#d93b3b",
+};
 export const BADGE_TEXT_COLOR = "#1d1b2e";
 
 export function toolbarIcon(view: PetView, pet: PetState, now: Date): ToolbarIcon {
   const title = `Pixiu: ${describeTitle(view)}`;
-  const icon = (drawing: Sprite, badge = "", tone: BadgeTone = "food"): ToolbarIcon => ({
+  const icon = (drawing: Sprite, badge = "", tone: BadgeTone = "attention"): ToolbarIcon => ({
     sprite: drawing,
     badge,
     tone,
@@ -54,8 +63,8 @@ export function toolbarIcon(view: PetView, pet: PetState, now: Date): ToolbarIco
   const face = faceSprite(view.stage, view.mood);
   if (view.mood === "hungry") return icon(face, "!");
   if (view.mood === "stuffed") return icon(face, "zz");
-  const session = stomachWindow(pet.reading, now);
-  return icon(face, String(Math.round(session.percent)));
+  const stomach = stomachWindow(pet.reading, now);
+  return icon(face, String(Math.round(stomach.percent)), rulerLevel(stomach.percent));
 }
 
 function describeTitle(view: PetView): string {
