@@ -71,7 +71,8 @@ How to read it:
 - **Prefer `limits`.** Find the entry with `kind: "session"` and the one with `kind: "weekly_all"`. Use `percent` and `resets_at`.
 - **Fall back to `five_hour` and `seven_day`**, which carry the same numbers as `utilization` and `resets_at`.
 - **No session running** shows as the session entry at 0% with `resets_at` set to null. A filled `resets_at` means a session is open, even at 0%.
-- **No session entry at all** means the account has no session limit. The snapshot's `short` is then null, and the pet uses the week in its place (RULES.md).
+- **No session entry at all** (no `kind: "session"` in `limits`, and `five_hour` missing or null) means the account has no session limit. The snapshot's `short` is then null, and the pet uses the week in its place (RULES.md).
+- **A session entry that is there but unreadable** in both places, such as a percent that is null or text, means the response changed. The read fails with "changed", as an unreadable weekly entry does, rather than switch the pet to the weekly rules for one read.
 - **Percentages were whole numbers** in every sample. Do not rely on finer steps.
 - **`weekly_scoped`** is a separate weekly limit for one model. Proposed: ignore it. Built: ignored.
 - **`seven_day_breakdown`** splits the week's usage by product. The rows are shares that add up to 100. Not needed for version one.
