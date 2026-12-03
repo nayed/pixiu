@@ -13,6 +13,7 @@ import { hungerMs, viewPet } from "@/lib/pet/view";
 import {
   createSimulation,
   feed,
+  feedCredits,
   feedWeek,
   poll,
   type Simulation,
@@ -183,9 +184,17 @@ export function App() {
             >
               +50 XP
             </button>
+            <button
+              type="button"
+              class="button"
+              onClick={() => setSim(feedCredits(sim, 30, settings))}
+            >
+              +30% on credits
+            </button>
           </div>
           <p class="detail">
-            "+50 XP" adds 50 points to the week without touching the session, up to 100%.
+            "+50 XP" adds 50 points to the week without touching the session, up to 100%. "+30% on
+            credits" uses Claude past the limits, as usage credits allow.
           </p>
         </section>
 

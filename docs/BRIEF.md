@@ -61,4 +61,4 @@ A sample showed that 22% of a session moved the week by 4 points. On a Pro plan,
 
 ## Things nobody has decided
 
-See the "Open questions" section of MVP.md, which also records how each was settled. Most were answered during the build: the tech stack, the thresholds for hunger and sulking, and publishing (on GitHub, under the MIT license). Still open: what a stuffed pet does when usage credits let usage go past 100%.
+See the "Open questions" section of MVP.md, which also records how each was settled. Most were answered during the build: the tech stack, the thresholds for hunger and sulking, and publishing (on GitHub, under the MIT license). Every open question is now settled.

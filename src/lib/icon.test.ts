@@ -39,7 +39,7 @@ describe("toolbarIcon", () => {
 
   it("asks for attention before the account is found", () => {
     const sim = setFailure(createSimulation(START, START), "not-set-up", S);
-    expect(iconOf(sim)).toMatchObject({ sprite: sprite("egg-new"), badge: "!", tone: "food" });
+    expect(iconOf(sim)).toMatchObject({ sprite: sprite("egg-new"), badge: "!", tone: "attention" });
   });
 
   it("keeps a ! badge on the hatched baby until it has a name", () => {
@@ -50,7 +50,11 @@ describe("toolbarIcon", () => {
 
   it("shows the session percent while happy, and the happy face while eating", () => {
     const eating = named(feed(install(), 62, S));
-    expect(iconOf(eating)).toMatchObject({ sprite: sprite("baby-face-happy"), badge: "62" });
+    expect(iconOf(eating)).toMatchObject({
+      sprite: sprite("baby-face-happy"),
+      badge: "62",
+      tone: "blue",
+    });
     const happy = wait(eating, 10 * MINUTE, S);
     expect(iconOf(happy)).toMatchObject({ sprite: sprite("baby-face-happy"), badge: "62" });
   });
@@ -77,7 +81,11 @@ describe("toolbarIcon", () => {
     let sim = wait(asChild(named(feed(install(), 40, S))), WEEK, S);
     sim = wait(feed(sim, 40, S), WEEK, S);
     sim = wait(feed(sim, 20, S), 10 * MINUTE, S);
-    expect(iconOf(sim)).toMatchObject({ sprite: sprite("child-face-sulky"), badge: "20" });
+    expect(iconOf(sim)).toMatchObject({
+      sprite: sprite("child-face-sulky"),
+      badge: "20",
+      tone: "green",
+    });
   });
 
   it("is the note with no badge when the pet ran away", () => {

@@ -158,6 +158,38 @@ describe("feeding", () => {
     expect(view(sim)).toMatchObject({ mood: "happy" });
   });
 
+  it("keeps napping through extra helpings on usage credits, which still feed it", () => {
+    let sim = wait(feed(hatched(), 70, S), 10 * MINUTE, S);
+    expect(view(sim)).toMatchObject({ mood: "stuffed" });
+    // Usage credits take the session past 100%, which the fake's use() never does.
+    const { session, week } = sim.fake;
+    sim = poll(
+      {
+        ...sim,
+        fake: {
+          ...sim.fake,
+          session: { ...session, percent: 130 },
+          week: { ...week, percent: week.percent + 5 },
+        },
+      },
+      S,
+    );
+    expect(sim.events.at(-1)).toMatchObject({ type: "ate", points: 30 });
+    expect(sim.pet.hungerMs).toBe(0);
+    expect(view(sim)).toMatchObject({ mood: "stuffed" });
+  });
+
+  it("wakes to eat the meal that fills it past 100%", () => {
+    let sim = feed(hatched(), 60, S);
+    sim = poll(
+      { ...sim, fake: { ...sim.fake, session: { ...sim.fake.session, percent: 120 } } },
+      S,
+    );
+    expect(view(sim)).toMatchObject({ mood: "eating" });
+    sim = wait(sim, 10 * MINUTE, S);
+    expect(view(sim)).toMatchObject({ mood: "stuffed" });
+  });
+
   it("stops being stuffed at the reset time even before the next read", () => {
     const sim = wait(feed(hatched(), 78, S), 10 * MINUTE, S);
     const afterReset = new Date(sim.fake.now + 5 * HOUR);
@@ -226,6 +258,14 @@ describe("hunger", () => {
 });
 
 describe("XP and age", () => {
+  it("keeps earning XP past 100% of the week on usage credits", () => {
+    // Hatched at 5% of the week, then 95 XP: age 1 for 50, with 45 toward age 2.
+    let sim = feedWeek(hatched(), 95, S);
+    expect(sim.pet).toMatchObject({ age: 1, xp: 45 });
+    sim = poll({ ...sim, fake: { ...sim.fake, week: { ...sim.fake.week, percent: 110 } } }, S);
+    expect(sim.pet).toMatchObject({ age: 1, xp: 55 });
+  });
+
   it("hatches with no XP: the meal that hatches the egg only warms it", () => {
     expect(hatched().pet).toMatchObject({ age: 0, xp: 0 });
   });

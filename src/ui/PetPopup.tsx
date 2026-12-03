@@ -22,6 +22,7 @@ import {
   thinWeeks,
   viewPet,
 } from "@/lib/pet/view";
+import { rulerLevel } from "@/lib/ruler";
 import {
   BLINK_ROW,
   bodySprite,
@@ -229,15 +230,8 @@ function Blink({ row }: { row: number }) {
 }
 
 /** The weekly ruler's color: green with plenty of the week left, red near the limit. */
-const RULER_COLORS: [from: number, color: string][] = [
-  [90, "var(--ruler-red)"],
-  [75, "var(--ruler-yellow)"],
-  [25, "var(--ruler-blue)"],
-  [0, "var(--ruler-green)"],
-];
-
 function rulerColor(percent: number): string {
-  return RULER_COLORS.find(([from]) => percent >= from)?.[1] ?? "var(--ruler-green)";
+  return `var(--ruler-${rulerLevel(percent)})`;
 }
 
 function Meter(props: { percent: number; color: string; label: string }) {
@@ -531,9 +525,12 @@ const MOUTH_ROW: Record<Stage, number> = { baby: 10, child: 8, teen: 8, adult: 8
 
 function foodNote(mood: Mood, pet: PetState, stomach: UsageWindow, now: Date): string {
   if (mood === "stuffed") {
+    // Usage credits let usage go past 100%: extra helpings, with no penalty.
+    const extra = Math.round(stomach.percent) - 100;
+    const full = extra > 0 ? `100% + ${extra}% extra` : "Full";
     return stomach.resetsAt
-      ? `Full. Napping for ${timeLeftText(stomach.resetsAt, now)}`
-      : "Full. Napping";
+      ? `${full}. Napping for ${timeLeftText(stomach.resetsAt, now)}`
+      : `${full}. Napping`;
   }
   if (mood === "hungry") return "Not eating. Send a message to feed it";
   if (mood === "sulky") {
