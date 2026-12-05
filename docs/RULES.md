@@ -37,6 +37,7 @@ The pet logic sees only this, refreshed on each poll:
 - **Decided:** the pet is long-lived. Using the whole weekly limit every week, it reaches adulthood in about 13 weeks, the "about three months" first designed. Lighter use takes longer.
 - **Replaced (2026-11-25):** through 0.1.0, each weekly reset was a birthday and the weekly percent was "growth this week." Pets from 0.1.0 keep their age and are credited the usage of the week they were in as XP.
 - **Decided:** a drop in the weekly percent is a new week only when the week has ended or Claude reports a later reset time, as after an early reset. Any other drop is a correction and earns no XP.
+- **Built (2026-12-05):** a reset time at least an hour later than the previous read's is a new week even without a drop, as when the browser was closed through an early reset and the new week had already passed the old one. A reset time only minutes later is the same week.
 
 ## Birthdays
 
@@ -135,7 +136,7 @@ The age boundaries for child, teen, and adult were Claude's suggestion to match 
 ## Not defined yet
 
 - **The Fable weekly limit.** Some plans have a separate weekly limit scoped to one model. **Proposed:** ignore it. **Built:** ignored; the pet reads only the weekly limit for all models.
-- **Reset credits.** Claude lets a user reset a limit early. The pet would see the percent drop to zero before the scheduled time. **Built:** treated like a normal reset. Usage after an early session reset counts as food. For the week, a drop counts as a new week when Claude reports a later reset time; see Growth and age.
+- **Reset credits.** Claude lets a user reset a limit early. The pet would see the percent drop to zero before the scheduled time. **Built:** treated like a normal reset. Usage after an early session reset counts as food, including when no read saw the percent drop: a session whose reset time moves at least an hour later is a new session. For the week, see Growth and age.
 
 ## Later, not version one
 

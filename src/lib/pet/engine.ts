@@ -35,11 +35,25 @@ function weekRise(previous: UsageWindow, current: UsageWindow, weekEnded: boolea
 }
 
 /**
+ * True when Claude reports a reset time clearly later than before (RULES.sameWindowWithinMs): a
+ * new window has begun, as after an early reset, whether or not a read saw the percent drop.
+ */
+function resetMovedLater(previous: UsageWindow, current: UsageWindow): boolean {
+  return (
+    previous.resetsAt !== null &&
+    current.resetsAt !== null &&
+    Date.parse(current.resetsAt) - Date.parse(previous.resetsAt) >= RULES.sameWindowWithinMs
+  );
+}
+
+/**
  * True when the week was reset early, as after an early reset of everyone's limits or a reset
- * credit: the percent dropped and Claude now reports a later reset time. It is a new week like
- * any other, for XP and for the care rules.
+ * credit: Claude now reports a clearly later reset time, or any later one with a drop in the
+ * percent. With the browser closed through it, the first read after it can already show more
+ * than the old week did. It is a new week like any other, for XP and for the care rules.
  */
 function weekResetEarly(previous: UsageWindow, current: UsageWindow): boolean {
+  if (resetMovedLater(previous, current)) return true;
   return (
     current.percent < previous.percent &&
     previous.resetsAt !== null &&
@@ -48,10 +62,13 @@ function weekResetEarly(previous: UsageWindow, current: UsageWindow): boolean {
   );
 }
 
-/** True when the window the previous read saw has ended and the new read shows a different one. */
+/**
+ * True when the session the previous read saw is over: its reset time has passed and the new read
+ * shows a different one, or the new read's reset time is clearly later, as after an early reset.
+ */
 function sessionWasReset(previous: UsageWindow, current: UsageWindow, now: number): boolean {
   if (previous.resetsAt === null || previous.resetsAt === current.resetsAt) return false;
-  return now >= Date.parse(previous.resetsAt);
+  return now >= Date.parse(previous.resetsAt) || resetMovedLater(previous, current);
 }
 
 /**
