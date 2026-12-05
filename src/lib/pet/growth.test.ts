@@ -30,6 +30,10 @@ describe("grow", () => {
     expect(grow(0, 1_259)).toEqual({ age: 11, xp: 159 });
     expect(grow(0, 1_260)).toEqual({ age: 12, xp: 0 });
   });
+
+  it("stops after a thousand ages instead of looping on a huge XP", () => {
+    expect(grow(0, 1e300).age).toBe(1000);
+  });
 });
 
 describe("growthOf", () => {

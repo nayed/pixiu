@@ -35,7 +35,7 @@ These were decided by Nayed during the design conversation.
 
 ## The two meters
 
-Claude paid plans have a five-hour session limit and a weekly limit. Each maps to one pet stat.
+Claude paid plans have a five-hour session limit and a weekly limit. Each maps to one pet stat. Some accounts have no session limit; there the weekly percent is the meal as well (RULES.md).
 
 | Claude | Pet | Shown as |
 |---|---|---|

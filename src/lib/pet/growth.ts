@@ -8,10 +8,16 @@ export function xpToGrow(age: number): number {
   return RULES.firstAgeXp + RULES.extraXpPerAge * age;
 }
 
+/**
+ * The most ages one call can grant. Real use earns a few ages a year at most; the limit only
+ * keeps a broken number, such as one from an edited backup, from looping forever.
+ */
+const MAX_AGES_AT_ONCE = 1000;
+
 /** Spends XP on as many ages as it pays for. Returns the new age and the XP left over. */
 export function grow(age: number, xp: number): { age: number; xp: number } {
   let next = { age, xp };
-  while (next.xp >= xpToGrow(next.age)) {
+  for (let step = 0; step < MAX_AGES_AT_ONCE && next.xp >= xpToGrow(next.age); step++) {
     next = { age: next.age + 1, xp: next.xp - xpToGrow(next.age) };
   }
   return next;
