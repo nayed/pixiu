@@ -12,6 +12,7 @@ This folder started as the handoff from the design conversation to implementatio
 4. [DESIGN.md](DESIGN.md): the visual system, the surfaces, the sprites, and the animations.
 5. [MVP.md](MVP.md): what version one includes, what waits, and the open questions.
 6. [PLAN.md](PLAN.md): a suggested build order.
+7. [ADULT-VARIANTS.md](ADULT-VARIANTS.md): the adult variants being designed, and the drawing brief for them.
 
 ## What else is here
 

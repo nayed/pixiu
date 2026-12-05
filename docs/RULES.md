@@ -97,6 +97,7 @@ The age boundaries for child, teen, and adult were Claude's suggestion to match 
 ## Condition
 
 - **Decided:** the pet's look drifts with recent habits. It does not lock in one form forever.
+- **Decided (Nayed, 2026-12-05):** the adult's form will be the exception: picked once from the child and teen years, and kept for life. The sulky look still drifts on top of it. See ADULT-VARIANTS.md.
 - **Proposed:** condition is computed from a rolling window of about the last four weeks of weekly fullness. Well-fed weeks keep it sleek. Thin weeks turn it sulky: a grayed, duller color and a scowl. It recovers as the user feeds it again.
 - **Decided (Nayed, during the build):** the pet is sulky when the average weekly peak of the last four completed weeks is under 25%. It needs two completed weeks of history before it can sulk. A good current week counts right away, so feeding the pet helps before the week ends.
 
@@ -143,5 +144,5 @@ All of these were discussed and set aside on purpose.
 - **Retirement.** The user chooses when a pet's life ends. The retired pet goes into an album with its age and traits and leaves an egg that inherits one trait.
 - **Generations and a family tree.**
 - **Lifetime milestones.** Permanent marks for age in weeks, total full sessions, longest well-fed streak.
-- **Adult variants.** The adult form depending on how the pet was cared for. Only one well-fed adult is drawn.
+- **Adult variants.** The adult form depending on how the pet was cared for. Only one well-fed adult is drawn. Being designed: see ADULT-VARIANTS.md.
 - **What it ate.** The usage response splits the week by product (Claude Code, chats, and so on), so the pet could show what it ate.

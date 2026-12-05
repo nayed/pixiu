@@ -12,7 +12,7 @@ Version 0.4.0: all of version one in [docs/PLAN.md](docs/PLAN.md), plus the on-p
 
 Known limit: Claude's usage address is undocumented, so a change on Claude's side can stop Pixiu from reading it until an update.
 
-To see states that take weeks to reach, use the debug page. It runs the engine against a pretend Claude and a pretend clock, and shows the popup, the toolbar icon, and the overlay for the pretend pet. Its controls also switch the pretend account to one with no session limit and use Claude past the limits, as usage credits allow. Release builds leave it out: run `pnpm build:debug`, load `.output/chrome-mv3-debug` as a second extension, open the popup's settings, and choose "Debug page". That second extension has its own storage, so it raises its own pet.
+To see states that take weeks to reach, use the debug page. It runs the engine against a pretend Claude and a pretend clock, and shows the popup, the toolbar icon, and the overlay for the pretend pet. Its controls also switch the pretend account to one with no session limit and use Claude past the limits, as usage credits allow. It also shows your own pet's habit counts, which will pick its adult form. Release builds leave it out: run `pnpm build:debug`, load `.output/chrome-mv3-debug` as a second extension, open the popup's settings, and choose "Debug page". That second extension has its own storage, so it raises its own pet.
 
 Removing the extension deletes the pet, because Chrome deletes the extension's storage. Reloading it does not. Before removing it, open the popup's settings, choose "Back up or restore", and export the pet to a file. Import that file afterward.
 

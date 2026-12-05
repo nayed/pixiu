@@ -3,15 +3,17 @@ import { use } from "../sim/fake-claude";
 import {
   createSimulation,
   feed,
+  feedCredits,
   feedWeek,
   poll,
   type Simulation,
   setFailure,
+  setSessionLimit,
   sleep,
   wait,
 } from "../sim/simulation";
 import type { UsageReading } from "../usage/snapshot";
-import { DEFAULT_SETTINGS as S, WEEK_MS } from "./config";
+import { RULES, DEFAULT_SETTINGS as S, WEEK_MS } from "./config";
 import { namePet, step } from "./engine";
 import { newPet, upgradePet } from "./state";
 import { celebrationOf, hungerMs, isUnderfed, viewPet } from "./view";
@@ -407,7 +409,7 @@ describe("a pet from 0.1.0", () => {
     const sim = feedWeek(child(), 10, S);
     const { xp: _xp, lastBirthday: _birthday, ...rest } = sim.pet;
     const upgraded = upgradePet({ ...rest, version: 1 });
-    expect(upgraded).toMatchObject({ version: 4, age: 1, xp: 65, lastBirthday: null });
+    expect(upgraded).toMatchObject({ version: 5, age: 1, xp: 65, lastBirthday: null });
 
     // Age 2 costs 60 XP, so the first read after the update pays for it.
     const next = poll({ ...sim, pet: upgraded }, S);
@@ -431,7 +433,7 @@ describe("a pet from 0.2.0", () => {
     const sim = named(child());
     const { lastBirthday: _birthday, ...rest } = sim.pet;
     const upgraded = upgradePet({ ...rest, version: 2 });
-    expect(upgraded).toEqual({ ...sim.pet, version: 4, lastBirthday: null });
+    expect(upgraded).toEqual({ ...sim.pet, version: 5, lastBirthday: null });
     expect(viewPet(upgraded, new Date(sim.fake.now), S)).toMatchObject({ celebrating: null });
   });
 });
@@ -440,7 +442,7 @@ describe("an egg from before the longer incubation", () => {
   it("keeps its cracks: its warmth is scaled to the 30 it now needs", () => {
     const old = { ...feed(install(), 9, S).pet, version: 3 as const };
     const upgraded = upgradePet(old);
-    expect(upgraded).toMatchObject({ version: 4, warmth: 27 });
+    expect(upgraded).toMatchObject({ version: 5, warmth: 27 });
     expect(viewPet(upgraded, START, S)).toMatchObject({ kind: "egg", crack: "full" });
   });
 
@@ -543,6 +545,61 @@ describe("neglect", () => {
     for (let session = 0; session < 4; session++) sim = wait(feed(sim, 100, S), 5 * HOUR, S);
     expect(sim.pet.weekPeak).toBeGreaterThan(61);
     expect(isUnderfed(sim.pet)).toBe(false);
+  });
+});
+
+describe("habits", () => {
+  const habits = (sim: Simulation) => sim.pet.habits;
+
+  it("counts a stuffed nap once per session, however much more is eaten on credits", () => {
+    let sim = feed(child(), 100, S);
+    expect(habits(sim).stuffedNaps).toBe(1);
+    sim = feedCredits(sim, 30, S);
+    expect(habits(sim).stuffedNaps).toBe(1);
+
+    sim = feed(wait(sim, 6 * HOUR, S), 100, S); // The session has reset.
+    expect(habits(sim).stuffedNaps).toBe(2);
+  });
+
+  it("counts a stuffed nap when the week fills, with no session limit", () => {
+    const sim = feedWeek(setSessionLimit(child(), false, S), 45, S); // From 55% to 100%.
+    expect(habits(sim).stuffedNaps).toBe(1);
+  });
+
+  it("counts a hungry spell once, when it starts", () => {
+    let sim = wait(child(), 7 * HOUR, S);
+    expect(view(sim)).toMatchObject({ mood: "hungry" });
+    expect(habits(sim).hungrySpells).toBe(1);
+    sim = wait(sim, 3 * HOUR, S);
+    expect(habits(sim).hungrySpells).toBe(1);
+
+    // From 22:00: one waking hour, the night, then six more by 14:00.
+    sim = wait(feed(sim, 1, S), 16 * HOUR, S);
+    expect(habits(sim).hungrySpells).toBe(2);
+  });
+
+  it("counts a hungry spell that ends in a meal before any read saw it", () => {
+    const sim = feed(sleep(child(), 7 * HOUR), 1, S);
+    expect(habits(sim).hungrySpells).toBe(1);
+  });
+
+  it("counts the weeks it saw", () => {
+    const sim = wait(child(), TO_FIRST_RESET + HOUR, S);
+    expect(habits(sim).weeksSeen).toBe(1);
+  });
+
+  it("counts nothing in the baby year", () => {
+    let sim = feed(hatched(), 70, S);
+    sim = wait(sim, TO_FIRST_RESET + HOUR, S);
+    expect(sim.pet.age).toBe(0);
+    expect(habits(sim)).toEqual({ stuffedNaps: 0, hungrySpells: 0, weeksSeen: 0 });
+  });
+
+  it("counts nothing once it is an adult", () => {
+    const grown = child();
+    let sim: Simulation = { ...grown, pet: { ...grown.pet, age: RULES.adultAge } };
+    sim = wait(feed(sim, 100, S), TO_FIRST_RESET + 8 * HOUR, S);
+    expect(habits(sim)).toEqual({ stuffedNaps: 0, hungrySpells: 0, weeksSeen: 0 });
   });
 });
 
