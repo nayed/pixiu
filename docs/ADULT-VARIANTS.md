@@ -44,7 +44,7 @@ The names are working names; they appear only in the popup's text.
 - **Proposed:** the birthday that makes it an adult says which one it became: "Now an adult! A feaster." The steady one keeps "Now an adult!".
 - **Proposed:** the popup describes it the same way where it names the stage, for example "a wild adult".
 - **Proposed:** the variant is a surprise. Nothing before adulthood hints at it.
-- **Proposed:** the variant is saved with the pet and survives backups. The pet state goes to version 5.
+- **Proposed:** the variant is saved with the pet and survives backups. The pet state goes to version 6, since the habit counts took version 5.
 
 ## Drawing brief for Claude Design
 
@@ -70,9 +70,9 @@ The files would be named like `adult-feaster-body-happy` and `adult-wild-face-lo
 ### Constraints from the code
 
 - Every sprite is 16 x 16 pixels, with transparency, in the same character-grid format as `docs/assets/sprites.json`: rows of characters plus a palette, `.` for transparent.
-- Keep the shared palette letters: `k` outline `#1d1b2e`, `y` body `#5cc8a0`, `o` body shade `#3a9e7c`, `b` belly `#e3f7ec`, `e` eyes, `w` eye shine, `p` cheeks, `h` the antlers `#f3d98b`. A variant may change its body color, but then it needs its own blink color, so say so.
+- Keep the shared palette letters: `k` outline `#1d1b2e`, `y` body `#5cc8a0`, `o` body shade `#3a9e7c`, `b` chest patch `#e3f7ec`, `e` eyes `#1d1b2e`, `w` eye shine `#ffffff`, `p` cheeks `#ff7a90`, `h` horns `#f3d98b`, and `r` open mouth `#8a2b3a`. The sulky and lost sprites use the same letters in the grayed colors listed in DESIGN.md. A variant may change its body color, but then it needs its own blink color, so say so.
 - The blink paints the body color over the eyes' top row (row 6 on the adult, counting from 0), at columns 4, 5, 10 and 11. Keep the eyes there in the happy, hungry and eating bodies, or note the new eye position.
-- The adult must read as the same creature grown up a different way, not a new species: same silhouette family, antlers and proportions close to the steady adult.
+- The adult must read as the same creature grown up a different way, not a new species: same silhouette family, horns and proportions close to the steady adult.
 - The face sprites must still read at 16 px in the toolbar, with a badge over the bottom right corner.
 
 ### What to send back
