@@ -23,6 +23,13 @@ export const RULES = {
   hungryAfterMs: 6 * HOUR_MS,
   /** How long the pet keeps eating after the percent rises. One poll, so steady use reads as one meal. */
   eatingMs: 5 * MINUTE_MS,
+  /**
+   * Two reset times closer than this belong to the same window, a session or a week. A reset time
+   * that moves later by at least this much starts a new window, as after an early reset that no
+   * read saw happen. Reset times stay fixed within a window (DATA.md); this only allows for small
+   * differences in how a time is reported.
+   */
+  sameWindowWithinMs: HOUR_MS,
 
   /** Condition looks at the peaks of this many completed weeks. */
   conditionWeeks: 4,

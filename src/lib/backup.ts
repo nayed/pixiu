@@ -63,7 +63,8 @@ function isHabits(value: unknown): boolean {
     isRecord(value) &&
     isCount(value.stuffedNaps) &&
     isCount(value.hungrySpells) &&
-    isCount(value.weeksSeen)
+    isCount(value.weeksSeen) &&
+    isTimeOrNull(value.lastFullWindow)
   );
 }
 
@@ -116,9 +117,56 @@ function isLog(value: unknown): value is LogEntry[] {
   );
 }
 
+const cleanWindow = (window: UsageWindow): UsageWindow => ({
+  percent: window.percent,
+  resetsAt: window.resetsAt,
+});
+
 /**
- * Checks a parsed backup. Returns it cleaned of anything unexpected, with the pet brought up to
- * date, or null if it is not one.
+ * The pet with only the fields it has, at every level. A hand-edited file can't slip anything
+ * else into storage, where every step would carry it along and every export would write it out.
+ */
+function cleanPet(pet: PetState): PetState {
+  const { lastBirthday, reading, lastBite, habits } = pet;
+  return {
+    version: pet.version,
+    bornAt: pet.bornAt,
+    name: pet.name,
+    warmth: pet.warmth,
+    hatchedAt: pet.hatchedAt,
+    age: pet.age,
+    xp: pet.xp,
+    lastBirthday: lastBirthday && {
+      at: lastBirthday.at,
+      age: lastBirthday.age,
+      fromAge: lastBirthday.fromAge,
+    },
+    reading: reading && {
+      ok: true,
+      readAt: reading.readAt,
+      short: reading.short && cleanWindow(reading.short),
+      long: cleanWindow(reading.long),
+    },
+    blind: pet.blind,
+    lastMealAt: pet.lastMealAt,
+    hungerMs: pet.hungerMs,
+    lastBite: lastBite && { at: lastBite.at, points: lastBite.points },
+    weekEndsAt: pet.weekEndsAt,
+    weekPeak: pet.weekPeak,
+    weeks: [...pet.weeks],
+    ranAway: pet.ranAway,
+    habits: {
+      stuffedNaps: habits.stuffedNaps,
+      hungrySpells: habits.hungrySpells,
+      weeksSeen: habits.weeksSeen,
+      lastFullWindow: habits.lastFullWindow,
+    },
+  };
+}
+
+/**
+ * Checks a parsed backup. Returns it with only the fields Pixiu knows, at every level, and the pet
+ * brought up to date, or null if it is not one.
  */
 export function validateBackup(value: unknown): Backup | null {
   if (!isRecord(value) || value.format !== FORMAT || value.version !== 1) return null;
@@ -127,7 +175,7 @@ export function validateBackup(value: unknown): Backup | null {
     format: FORMAT,
     version: 1,
     exportedAt: value.exportedAt,
-    pet: upgradePet(value.pet),
+    pet: cleanPet(upgradePet(value.pet)),
     settings: isSettings(value.settings) ? value.settings : undefined,
     log: isLog(value.log) ? value.log : undefined,
   };

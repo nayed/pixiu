@@ -5,12 +5,17 @@ import type { UsageFailureReason, UsageReading } from "../usage/snapshot";
  * Counted only from the first birthday to adulthood: the child and teen years.
  */
 export type Habits = {
-  /** Times the stomach filled to 100%. */
+  /** Windows, sessions or weeks with no session limit, in which the stomach filled to 100%. */
   stuffedNaps: number;
   /** Times the pet became hungry. A long spell counts once. */
   hungrySpells: number;
   /** Completed weeks the extension saw, to turn the counts into rates. */
   weeksSeen: number;
+  /**
+   * The reset time of the last window seen full, at any age, so each window counts one nap
+   * however often it is read full.
+   */
+  lastFullWindow: string | null;
 };
 
 /** Everything the pet remembers. Plain JSON, so it can be saved to storage as it is. */
@@ -52,7 +57,12 @@ export type PetState = {
   habits: Habits;
 };
 
-export const NO_HABITS: Habits = { stuffedNaps: 0, hungrySpells: 0, weeksSeen: 0 };
+export const NO_HABITS: Habits = {
+  stuffedNaps: 0,
+  hungrySpells: 0,
+  weeksSeen: 0,
+  lastFullWindow: null,
+};
 
 export function newPet(now: Date): PetState {
   return {
@@ -110,16 +120,24 @@ const WARMTH_SCALE = 3;
  *
  * An egg from before version 4 keeps the same fraction of the way to hatching, so its cracks
  * stay as they were: its warmth is scaled to the longer incubation.
+ *
+ * A pet saved by a newer version, as after going back to an older build, is left as it is. The
+ * engine keeps every field it doesn't know and the version number, so the newer build finds
+ * them again. Upgrading it as an old pet would wipe its habits and triple an egg's warmth.
  */
 export function upgradePet(pet: SavedPet): PetState {
   if (pet.version === 5) return pet;
   if (pet.version === 4) return { ...pet, version: 5, habits: NO_HABITS };
-  const warmth = pet.hatchedAt === null ? pet.warmth * WARMTH_SCALE : pet.warmth;
-  const habits = NO_HABITS;
-  if (pet.version === 1) {
-    const xp = pet.hatchedAt === null ? 0 : pet.weekPeak;
-    return { ...pet, version: 5, warmth, xp, lastBirthday: null, habits };
+  if (pet.version === 1 || pet.version === 2 || pet.version === 3) {
+    const warmth = pet.hatchedAt === null ? pet.warmth * WARMTH_SCALE : pet.warmth;
+    const habits = NO_HABITS;
+    if (pet.version === 1) {
+      const xp = pet.hatchedAt === null ? 0 : pet.weekPeak;
+      return { ...pet, version: 5, warmth, xp, lastBirthday: null, habits };
+    }
+    if (pet.version === 2) return { ...pet, version: 5, warmth, lastBirthday: null, habits };
+    return { ...pet, version: 5, warmth, habits };
   }
-  if (pet.version === 2) return { ...pet, version: 5, warmth, lastBirthday: null, habits };
-  return { ...pet, version: 5, warmth, habits };
+  // Saved by a newer version: the types know only the versions so far.
+  return pet;
 }

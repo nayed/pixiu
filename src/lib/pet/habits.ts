@@ -10,7 +10,10 @@ export function perWeek(count: number, weeksSeen: number): number | null {
   return weeksSeen === 0 ? null : Math.round((count / weeksSeen) * 10) / 10;
 }
 
-export function describeHabits(habits: Habits): string {
+/** The counts, without the bookkeeping that keeps them right. */
+export type HabitCounts = Pick<Habits, "stuffedNaps" | "hungrySpells" | "weeksSeen">;
+
+export function describeHabits(habits: HabitCounts): string {
   const { stuffedNaps, hungrySpells, weeksSeen } = habits;
   const counts = `${plural(stuffedNaps, "stuffed nap")} and ${plural(hungrySpells, "hungry spell")} over ${plural(weeksSeen, "completed week")}`;
   const naps = perWeek(stuffedNaps, weeksSeen);

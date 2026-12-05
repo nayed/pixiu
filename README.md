@@ -12,7 +12,7 @@ Version 0.4.0: all of version one in [docs/PLAN.md](docs/PLAN.md), plus the on-p
 
 Known limit: Claude's usage address is undocumented, so a change on Claude's side can stop Pixiu from reading it until an update.
 
-To see states that take weeks to reach, use the debug page. It runs the engine against a pretend Claude and a pretend clock, and shows the popup, the toolbar icon, and the overlay for the pretend pet. Its controls also switch the pretend account to one with no session limit and use Claude past the limits, as usage credits allow. It also shows your own pet's habit counts, which will pick its adult form. Release builds leave it out: run `pnpm build:debug`, load `.output/chrome-mv3-debug` as a second extension, open the popup's settings, and choose "Debug page". That second extension has its own storage, so it raises its own pet.
+To see states that take weeks to reach, use the debug page. It runs the engine against a pretend Claude and a pretend clock, and shows the popup, the toolbar icon, and the overlay for the pretend pet. Its controls also switch the pretend account to one with no session limit and use Claude past the limits, as usage credits allow. Release builds leave it out: run `pnpm build:debug`, load `.output/chrome-mv3-debug` as a second extension, open the popup's settings, and choose "Debug page". That second extension has its own storage, so it raises its own pet. The page also shows the habit counts that will pick an adult form, for the pet of the extension it runs in: to see your real pet's, open it under `pnpm dev:chrome` (see Develop).
 
 Removing the extension deletes the pet, because Chrome deletes the extension's storage. Reloading it does not. Before removing it, open the popup's settings, choose "Back up or restore", and export the pet to a file. Import that file afterward.
 
@@ -43,19 +43,23 @@ pnpm build
 
 Then load `.output/chrome-mv3` as in steps 2 to 5 above.
 
-To work on Pixiu in your own Chrome, load `.output/chrome-mv3` once, then keep `pnpm dev:chrome` running: each save rebuilds that folder and reloads Pixiu, so your pet stays. It is a development build, with the debug page, so run `pnpm build` and reload once more when you stop.
+To work on Pixiu in your own Chrome, with your pet:
 
-| Command            | What it does                                                                                    |
-| ------------------ | ----------------------------------------------------------------------------------------------- |
-| `pnpm dev`         | Builds on change and reloads the extension in a fresh browser profile.                          |
-| `pnpm dev:chrome`  | Builds on change into `.output/chrome-mv3` and reloads Pixiu in your own Chrome, with your pet. |
-| `pnpm build`       | Release build into `.output/chrome-mv3`, without the debug page.                                |
-| `pnpm build:debug` | The same build with the debug page, into `.output/chrome-mv3-debug`.                            |
-| `pnpm zip`         | Release build, zipped as `pixiu-<version>-chrome.zip` for a release.                            |
-| `pnpm artboards`   | Builds the debug extension and captures `docs/artboards` from it.                               |
-| `pnpm test`        | Unit tests.                                                                                     |
-| `pnpm typecheck`   | Type check.                                                                                     |
-| `pnpm lint`        | Lint and format check. `pnpm format` fixes what it can.                                         |
+1. Have Pixiu loaded from `.output/chrome-mv3`. Chrome gives an unpacked extension its ID, and so its storage, from its folder, so a pet installed from a release zip stays with that zip's folder. To bring it here, export it from that extension and import it into this one.
+2. Start `pnpm dev:chrome`, then press reload on Pixiu's card in `chrome://extensions` once, so Chrome runs the development build. After that, each save rebuilds the folder and reloads Pixiu.
+3. When you stop, run `pnpm build` and reload once more. The development build loads its pages from `pnpm dev:chrome`'s server, so without it the popup is empty.
+
+| Command            | What it does                                                                                 |
+| ------------------ | -------------------------------------------------------------------------------------------- |
+| `pnpm dev`         | Builds on change and reloads the extension in a fresh browser profile.                       |
+| `pnpm dev:chrome`  | Builds on change into `.output/chrome-mv3` and reloads Pixiu in your own Chrome (see above). |
+| `pnpm build`       | Release build into `.output/chrome-mv3`, without the debug page.                             |
+| `pnpm build:debug` | The same build with the debug page, into `.output/chrome-mv3-debug`.                         |
+| `pnpm zip`         | Release build, zipped as `pixiu-<version>-chrome.zip` for a release.                         |
+| `pnpm artboards`   | Builds the debug extension and captures `docs/artboards` from it.                            |
+| `pnpm test`        | Unit tests.                                                                                  |
+| `pnpm typecheck`   | Type check.                                                                                  |
+| `pnpm lint`        | Lint and format check. `pnpm format` fixes what it can.                                      |
 
 ## Layout
 

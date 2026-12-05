@@ -13,12 +13,16 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
+      # This job can write to the repository, so it keeps that token away from the tools it runs:
+      # git doesn't keep it (nothing here pushes; gh gets it below), and there is no dependency
+      # cache, which another workflow could have filled.
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
-          cache: pnpm
       - run: pnpm install --frozen-lockfile
 
       # The zip's name and the extension's version come from package.json, so they must match the tag.

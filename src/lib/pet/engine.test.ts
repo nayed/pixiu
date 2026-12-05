@@ -12,10 +12,10 @@ import {
   sleep,
   wait,
 } from "../sim/simulation";
-import type { UsageReading } from "../usage/snapshot";
+import type { UsageReading, UsageWindow } from "../usage/snapshot";
 import { RULES, DEFAULT_SETTINGS as S, WEEK_MS } from "./config";
-import { namePet, step } from "./engine";
-import { newPet, upgradePet } from "./state";
+import { namePet, type StepResult, step } from "./engine";
+import { newPet, type PetState, upgradePet } from "./state";
 import { celebrationOf, hungerMs, isUnderfed, viewPet } from "./view";
 
 const MINUTE = 60_000;
@@ -41,8 +41,28 @@ const reading = (readAt: string, weekPercent: number, weekResetsAt: string): Usa
   short: { percent: 0, resetsAt: null },
   long: { percent: weekPercent, resetsAt: weekResetsAt },
 });
+/**
+ * A successful read with a session. `session` is null on an account with no session limit, where
+ * the week is the stomach. The week resets at WEEK_RESET.
+ */
+const sessionRead = (
+  readAt: string,
+  session: UsageWindow | null,
+  weekPercent: number,
+): UsageReading => ({
+  ok: true,
+  readAt,
+  short: session,
+  long: { percent: weekPercent, resetsAt: WEEK_RESET.toISOString() },
+});
 /** A pet that hatched at the start, before any read. */
 const newlyHatched = () => ({ ...newPet(START), hatchedAt: START.toISOString() });
+/** Runs the reads in order and returns the last result. */
+const run = (pet: PetState, reads: UsageReading[]): StepResult =>
+  reads.reduce<StepResult>((result, read) => step(result.state, read, S), {
+    state: pet,
+    events: [],
+  });
 
 const view = (sim: Simulation) => viewPet(sim.pet, new Date(sim.fake.now), S);
 const types = (sim: Simulation) => sim.events.map((event) => event.type);
@@ -150,6 +170,24 @@ describe("feeding", () => {
     sim = sleep(sim, 6 * HOUR); // Browser closed across the reset.
     sim = feed(sim, 60, S);
     expect(sim.events.at(-1)).toMatchObject({ type: "ate", points: 60 });
+  });
+
+  it("counts the whole new session after an early reset that no read saw", () => {
+    // With the browser closed, the user spends a reset credit and fills a new session, so the
+    // next read shows a full session again, under a later reset time.
+    const { events } = run(newlyHatched(), [
+      sessionRead("2026-11-16T13:00:00Z", { percent: 100, resetsAt: "2026-11-16T17:00:00Z" }, 30),
+      sessionRead("2026-11-16T16:00:00Z", { percent: 100, resetsAt: "2026-11-16T20:30:00Z" }, 48),
+    ]);
+    expect(events).toContainEqual({ type: "ate", at: "2026-11-16T16:00:00Z", points: 100 });
+  });
+
+  it("takes a reset time only minutes later as the same session", () => {
+    const { events } = run(newlyHatched(), [
+      sessionRead("2026-11-16T13:00:00Z", { percent: 50, resetsAt: "2026-11-16T17:00:00Z" }, 30),
+      sessionRead("2026-11-16T13:05:00Z", { percent: 60, resetsAt: "2026-11-16T17:10:00Z" }, 32),
+    ]);
+    expect(events).toContainEqual({ type: "ate", at: "2026-11-16T13:05:00Z", points: 10 });
   });
 
   it("is stuffed at the session limit until the session resets", () => {
@@ -359,6 +397,24 @@ describe("XP and age", () => {
     expect(result.state.xp).toBe(2);
   });
 
+  it("closes the week on an early reset that no read saw drop", () => {
+    // The browser was closed through the early reset, and the new week has passed the old one.
+    const { state } = run({ ...newlyHatched(), age: 2 }, [
+      reading("2026-11-17T10:00:00Z", 3, "2026-11-19T04:00:00Z"),
+      reading("2026-11-18T09:00:00Z", 6, "2026-11-24T20:00:00Z"),
+    ]);
+    expect(state).toMatchObject({ weeks: [3], xp: 6, weekEndsAt: "2026-11-24T20:00:00Z" });
+    expect(state.habits.weeksSeen).toBe(1);
+  });
+
+  it("takes a reset time only minutes later as the same week", () => {
+    const { state } = run(newlyHatched(), [
+      reading("2026-11-17T10:00:00Z", 3, "2026-11-19T04:00:00Z"),
+      reading("2026-11-17T10:05:00Z", 6, "2026-11-19T04:10:00Z"),
+    ]);
+    expect(state).toMatchObject({ weeks: [], xp: 3 });
+  });
+
   it("closes the week on an early reset, like a normal reset", () => {
     const early = { ...newlyHatched(), age: 1 };
     let result = step(early, reading("2026-11-17T10:00:00Z", 40, "2026-11-19T04:00:00Z"), S);
@@ -449,6 +505,19 @@ describe("an egg from before the longer incubation", () => {
   it("leaves a hatched pet's warmth alone", () => {
     const pet = { ...hatched().pet, warmth: 10, version: 3 as const };
     expect(upgradePet(pet).warmth).toBe(10);
+  });
+});
+
+describe("a pet saved by a newer version, as after going back to an older build", () => {
+  it("is left as it is, and keeps what only the newer version knows through a meal", () => {
+    const sim = feed(child(), 100, S);
+    const newer = { ...sim.pet, version: 6, variant: "feaster" };
+    const upgraded = upgradePet(newer as never);
+    expect(upgraded).toBe(newer);
+
+    const fed = feed(wait({ ...sim, pet: upgraded }, 6 * HOUR, S), 100, S);
+    expect(fed.pet).toMatchObject({ version: 6, variant: "feaster" });
+    expect(fed.pet.habits).toMatchObject({ stuffedNaps: 2 });
   });
 });
 
@@ -566,6 +635,47 @@ describe("habits", () => {
     expect(habits(sim).stuffedNaps).toBe(1);
   });
 
+  it("counts one stuffed nap for a session that Claude corrects down and fills again", () => {
+    const session = (percent: number) => ({ percent, resetsAt: "2026-11-17T17:00:00Z" });
+    const { state } = run({ ...newlyHatched(), age: 2 }, [
+      sessionRead("2026-11-17T13:00:00Z", session(90), 40),
+      sessionRead("2026-11-17T13:05:00Z", session(100), 42),
+      sessionRead("2026-11-17T13:10:00Z", session(98), 42),
+      sessionRead("2026-11-17T13:15:00Z", session(100), 42),
+    ]);
+    expect(state.habits.stuffedNaps).toBe(1);
+  });
+
+  it("counts one stuffed nap for a week that Claude corrects down, with no session limit", () => {
+    const { state } = run({ ...newlyHatched(), age: 2 }, [
+      sessionRead("2026-11-17T13:00:00Z", null, 90),
+      sessionRead("2026-11-17T13:05:00Z", null, 100),
+      sessionRead("2026-11-17T13:10:00Z", null, 98),
+      sessionRead("2026-11-17T13:15:00Z", null, 100),
+    ]);
+    expect(state.habits.stuffedNaps).toBe(1);
+  });
+
+  it("counts one stuffed nap for a session that one read misses", () => {
+    const session = (percent: number) => ({ percent, resetsAt: "2026-11-17T17:00:00Z" });
+    const { state } = run({ ...newlyHatched(), age: 2 }, [
+      sessionRead("2026-11-17T13:00:00Z", session(50), 40),
+      sessionRead("2026-11-17T13:05:00Z", session(100), 49),
+      sessionRead("2026-11-17T13:10:00Z", null, 49),
+      sessionRead("2026-11-17T13:15:00Z", session(100), 49),
+    ]);
+    expect(state.habits.stuffedNaps).toBe(1);
+  });
+
+  it("counts the stuffed nap of a session reset early that no read saw", () => {
+    const { state } = run({ ...newlyHatched(), age: 2 }, [
+      sessionRead("2026-11-16T13:00:00Z", { percent: 60, resetsAt: "2026-11-16T17:00:00Z" }, 30),
+      sessionRead("2026-11-16T13:05:00Z", { percent: 100, resetsAt: "2026-11-16T17:00:00Z" }, 37),
+      sessionRead("2026-11-16T16:00:00Z", { percent: 100, resetsAt: "2026-11-16T20:30:00Z" }, 55),
+    ]);
+    expect(state.habits.stuffedNaps).toBe(2);
+  });
+
   it("counts a hungry spell once, when it starts", () => {
     let sim = wait(child(), 7 * HOUR, S);
     expect(view(sim)).toMatchObject({ mood: "hungry" });
@@ -592,14 +702,14 @@ describe("habits", () => {
     let sim = feed(hatched(), 70, S);
     sim = wait(sim, TO_FIRST_RESET + HOUR, S);
     expect(sim.pet.age).toBe(0);
-    expect(habits(sim)).toEqual({ stuffedNaps: 0, hungrySpells: 0, weeksSeen: 0 });
+    expect(habits(sim)).toMatchObject({ stuffedNaps: 0, hungrySpells: 0, weeksSeen: 0 });
   });
 
   it("counts nothing once it is an adult", () => {
     const grown = child();
     let sim: Simulation = { ...grown, pet: { ...grown.pet, age: RULES.adultAge } };
     sim = wait(feed(sim, 100, S), TO_FIRST_RESET + 8 * HOUR, S);
-    expect(habits(sim)).toEqual({ stuffedNaps: 0, hungrySpells: 0, weeksSeen: 0 });
+    expect(habits(sim)).toMatchObject({ stuffedNaps: 0, hungrySpells: 0, weeksSeen: 0 });
   });
 });
 
