@@ -635,6 +635,38 @@ describe("habits", () => {
     expect(habits(sim).stuffedNaps).toBe(1);
   });
 
+  it("counts one stuffed nap for a session that Claude corrects down and fills again", () => {
+    const session = (percent: number) => ({ percent, resetsAt: "2026-11-17T17:00:00Z" });
+    const { state } = run({ ...newlyHatched(), age: 2 }, [
+      sessionRead("2026-11-17T13:00:00Z", session(90), 40),
+      sessionRead("2026-11-17T13:05:00Z", session(100), 42),
+      sessionRead("2026-11-17T13:10:00Z", session(98), 42),
+      sessionRead("2026-11-17T13:15:00Z", session(100), 42),
+    ]);
+    expect(state.habits.stuffedNaps).toBe(1);
+  });
+
+  it("counts one stuffed nap for a week that Claude corrects down, with no session limit", () => {
+    const { state } = run({ ...newlyHatched(), age: 2 }, [
+      sessionRead("2026-11-17T13:00:00Z", null, 90),
+      sessionRead("2026-11-17T13:05:00Z", null, 100),
+      sessionRead("2026-11-17T13:10:00Z", null, 98),
+      sessionRead("2026-11-17T13:15:00Z", null, 100),
+    ]);
+    expect(state.habits.stuffedNaps).toBe(1);
+  });
+
+  it("counts one stuffed nap for a session that one read misses", () => {
+    const session = (percent: number) => ({ percent, resetsAt: "2026-11-17T17:00:00Z" });
+    const { state } = run({ ...newlyHatched(), age: 2 }, [
+      sessionRead("2026-11-17T13:00:00Z", session(50), 40),
+      sessionRead("2026-11-17T13:05:00Z", session(100), 49),
+      sessionRead("2026-11-17T13:10:00Z", null, 49),
+      sessionRead("2026-11-17T13:15:00Z", session(100), 49),
+    ]);
+    expect(state.habits.stuffedNaps).toBe(1);
+  });
+
   it("counts the stuffed nap of a session reset early that no read saw", () => {
     const { state } = run({ ...newlyHatched(), age: 2 }, [
       sessionRead("2026-11-16T13:00:00Z", { percent: 60, resetsAt: "2026-11-16T17:00:00Z" }, 30),
@@ -670,14 +702,14 @@ describe("habits", () => {
     let sim = feed(hatched(), 70, S);
     sim = wait(sim, TO_FIRST_RESET + HOUR, S);
     expect(sim.pet.age).toBe(0);
-    expect(habits(sim)).toEqual({ stuffedNaps: 0, hungrySpells: 0, weeksSeen: 0 });
+    expect(habits(sim)).toMatchObject({ stuffedNaps: 0, hungrySpells: 0, weeksSeen: 0 });
   });
 
   it("counts nothing once it is an adult", () => {
     const grown = child();
     let sim: Simulation = { ...grown, pet: { ...grown.pet, age: RULES.adultAge } };
     sim = wait(feed(sim, 100, S), TO_FIRST_RESET + 8 * HOUR, S);
-    expect(habits(sim)).toEqual({ stuffedNaps: 0, hungrySpells: 0, weeksSeen: 0 });
+    expect(habits(sim)).toMatchObject({ stuffedNaps: 0, hungrySpells: 0, weeksSeen: 0 });
   });
 });
 

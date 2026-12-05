@@ -24,7 +24,7 @@ The names are working names; they appear only in the popup's text.
 ### What the engine counts
 
 - **Built (2026-12-05):** from the first birthday (age 1) to adulthood (age 12), the pet counts, in `habits` in its saved state (version 5):
-  - **stuffed naps:** each time the stomach fills to 100%, the session or, with no session limit, the week. Once per session: eating on usage credits past 100% doesn't count again.
+  - **stuffed naps:** each window in which the stomach fills to 100%: the session, or the week with no session limit. Windows are told apart by their reset times, so each counts once, even through usage credits past 100%, a correction, or a read that misses the session.
   - **hungry spells:** each time the waking time without a meal reaches 6 hours. A long spell counts once. Sleeping hours and outages already pause hunger, so nights and lost connections never count. A spell that ends in a meal before any read saw it, as with the browser closed, still counts.
   - **weeks seen:** completed weeks in that span that the extension saw, as for neglect.
 - **Built:** the baby year is left out, so the first days of learning the extension don't decide the adult.

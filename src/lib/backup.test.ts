@@ -109,6 +109,7 @@ describe("backup", () => {
     ["a missing field", { ranAway: undefined }],
     ["no habits", { habits: undefined }],
     ["a habit count that is not whole", { habits: { ...NO_HABITS, hungrySpells: 1.5 } }],
+    ["a last full window that is not a time", { habits: { ...NO_HABITS, lastFullWindow: "soon" } }],
   ])("rejects a pet with %s", (_name, damage) => {
     const backup = createBackup({ ...grownPet(), ...damage } as never, undefined, undefined, NOW);
     expect(validateBackup(JSON.parse(JSON.stringify(backup)))).toBeNull();

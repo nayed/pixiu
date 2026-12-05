@@ -97,9 +97,18 @@ function growingUp(state: PetState): boolean {
   return state.hatchedAt !== null && state.age >= RULES.childAge && state.age < RULES.adultAge;
 }
 
+type HabitCount = Exclude<keyof Habits, "lastFullWindow">;
+
 /** Adds one to a habit count, in the years that count. */
-function countHabit(state: PetState, habit: keyof Habits): void {
+function countHabit(state: PetState, habit: HabitCount): void {
   if (growingUp(state)) state.habits = { ...state.habits, [habit]: state.habits[habit] + 1 };
+}
+
+/** True when two reset times belong to the same window (RULES.sameWindowWithinMs). */
+function sameWindow(a: string | null, b: string | null): boolean {
+  return (
+    a !== null && b !== null && Math.abs(Date.parse(a) - Date.parse(b)) < RULES.sameWindowWithinMs
+  );
 }
 
 /** Counts a hungry spell when the waking time without a meal has just crossed the threshold. */
@@ -165,6 +174,17 @@ export function step(previous: PetState, snapshot: UsageSnapshot, settings: Sett
   if (reportedEnd !== null && Date.parse(reportedEnd) > now) state.weekEndsAt = reportedEnd;
   state.weekPeak = Math.max(state.weekPeak, snapshot.long.percent);
 
+  // A stuffed nap: the stomach is full in a window, the session or the week with no session
+  // limit, that wasn't full before. Windows are told apart by their reset times, so each counts
+  // once however long it stays full: through usage credits, a correction, or a read that misses
+  // the session.
+  const stomach = snapshot.short ?? snapshot.long;
+  const full = stomach.percent >= 100 && stomach.resetsAt !== null;
+  if (full && !sameWindow(state.habits.lastFullWindow, stomach.resetsAt)) {
+    countHabit(state, "stuffedNaps");
+    state.habits = { ...state.habits, lastFullWindow: stomach.resetsAt };
+  }
+
   // Food. The first read only sets the baseline: usage from before install is not a meal.
   if (before) {
     const weekly = weekRise(before.long, snapshot.long, weekEnded);
@@ -175,18 +195,6 @@ export function step(previous: PetState, snapshot: UsageSnapshot, settings: Sett
         ? rise(before.short, snapshot.short, sessionWasReset(before.short, snapshot.short, now))
         : 0;
     const bite = noSession ? weekly : sessionRise;
-
-    // A stuffed nap starts when the stomach fills to 100%. It counts once per session (or per week
-    // with no session limit), however much more is eaten on usage credits.
-    const stomach = snapshot.short ?? snapshot.long;
-    const stomachBefore = snapshot.short
-      ? before.short && !sessionWasReset(before.short, snapshot.short, now)
-        ? before.short.percent
-        : 0
-      : weekEnded
-        ? 0
-        : before.long.percent;
-    if (stomachBefore < 100 && stomach.percent >= 100) countHabit(state, "stuffedNaps");
 
     if (bite > 0 || weekly > 0) {
       state.lastMealAt = at;

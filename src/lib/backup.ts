@@ -63,7 +63,8 @@ function isHabits(value: unknown): boolean {
     isRecord(value) &&
     isCount(value.stuffedNaps) &&
     isCount(value.hungrySpells) &&
-    isCount(value.weeksSeen)
+    isCount(value.weeksSeen) &&
+    isTimeOrNull(value.lastFullWindow)
   );
 }
 

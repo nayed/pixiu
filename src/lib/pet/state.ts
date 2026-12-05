@@ -5,12 +5,17 @@ import type { UsageFailureReason, UsageReading } from "../usage/snapshot";
  * Counted only from the first birthday to adulthood: the child and teen years.
  */
 export type Habits = {
-  /** Times the stomach filled to 100%. */
+  /** Windows, sessions or weeks with no session limit, in which the stomach filled to 100%. */
   stuffedNaps: number;
   /** Times the pet became hungry. A long spell counts once. */
   hungrySpells: number;
   /** Completed weeks the extension saw, to turn the counts into rates. */
   weeksSeen: number;
+  /**
+   * The reset time of the last window seen full, at any age, so each window counts one nap
+   * however often it is read full.
+   */
+  lastFullWindow: string | null;
 };
 
 /** Everything the pet remembers. Plain JSON, so it can be saved to storage as it is. */
@@ -52,7 +57,12 @@ export type PetState = {
   habits: Habits;
 };
 
-export const NO_HABITS: Habits = { stuffedNaps: 0, hungrySpells: 0, weeksSeen: 0 };
+export const NO_HABITS: Habits = {
+  stuffedNaps: 0,
+  hungrySpells: 0,
+  weeksSeen: 0,
+  lastFullWindow: null,
+};
 
 export function newPet(now: Date): PetState {
   return {
