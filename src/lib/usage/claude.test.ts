@@ -101,6 +101,16 @@ describe("parseUsage", () => {
   });
 
   it.each([
+    ["the week", { five_hour: sample.five_hour, seven_day: { utilization: 1e5, resets_at: null } }],
+    [
+      "the session",
+      { five_hour: { utilization: 1e300, resets_at: null }, seven_day: sample.seven_day },
+    ],
+  ])("reports an impossible percent for %s as changed", (_name, json) => {
+    expect(parseUsage(json, READ_AT)).toMatchObject({ ok: false, reason: "changed" });
+  });
+
+  it.each([
     ["null", null],
     ["a string", "nope"],
     ["an array", []],

@@ -15,8 +15,17 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/**
+ * The highest percent taken as real. Usage credits let usage pass 100%, but nowhere near ten
+ * times the limit. A larger number is a broken read, and believing it would be permanent: it
+ * would hand out XP, and so ages, that were never earned.
+ */
+const MAX_PERCENT = 1000;
+
 function toPercent(value: unknown): number | null {
-  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= MAX_PERCENT
+    ? value
+    : null;
 }
 
 /** Returns a normalized ISO time, null for "no reset scheduled", or undefined if unreadable. */
