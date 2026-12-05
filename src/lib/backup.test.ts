@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createBackup, parseBackup, validateBackup } from "./backup";
 import { DEFAULT_SETTINGS } from "./pet/config";
 import { namePet } from "./pet/engine";
+import { NO_HABITS } from "./pet/state";
 import { createSimulation, feed, feedWeek, poll, wait } from "./sim/simulation";
 
 const START = new Date("2026-11-16T12:00:00Z");
@@ -33,14 +34,34 @@ describe("backup", () => {
     const old = { ...rest, version: 1 };
     const backup = createBackup(old as never, undefined, undefined, NOW);
     const restored = validateBackup(JSON.parse(JSON.stringify(backup)));
-    expect(restored?.pet).toEqual({ ...rest, version: 4, xp: rest.weekPeak, lastBirthday: null });
+    expect(restored?.pet).toEqual({
+      ...rest,
+      version: 5,
+      xp: rest.weekPeak,
+      lastBirthday: null,
+      habits: NO_HABITS,
+    });
   });
 
   it("brings a pet saved by 0.2.0 up to date, with no birthday on record", () => {
     const { lastBirthday: _birthday, ...rest } = grownPet();
     const backup = createBackup({ ...rest, version: 2 } as never, undefined, undefined, NOW);
     const restored = validateBackup(JSON.parse(JSON.stringify(backup)));
-    expect(restored?.pet).toEqual({ ...rest, version: 4, lastBirthday: null });
+    expect(restored?.pet).toEqual({ ...rest, version: 5, lastBirthday: null, habits: NO_HABITS });
+  });
+
+  it("brings a pet saved by 0.4.0 up to date, counting its habits from zero", () => {
+    const { habits: _habits, ...rest } = grownPet();
+    const backup = createBackup({ ...rest, version: 4 } as never, undefined, undefined, NOW);
+    const restored = validateBackup(JSON.parse(JSON.stringify(backup)));
+    expect(restored?.pet).toEqual({ ...rest, version: 5, habits: NO_HABITS });
+  });
+
+  it("keeps the habits of a pet from this version", () => {
+    const pet = grownPet();
+    expect(pet.habits).not.toEqual(NO_HABITS);
+    const restored = parseBackup(JSON.stringify(createBackup(pet, undefined, undefined, NOW)));
+    expect(restored?.pet.habits).toEqual(pet.habits);
   });
 
   it("accepts a reading with no session, from an account with no session limit", () => {
@@ -86,6 +107,8 @@ describe("backup", () => {
     ["weeks that are not numbers", { weeks: ["a lot"] }],
     ["a broken reading", { reading: { ok: true, readAt: "2026-11-20T09:00:00Z" } }],
     ["a missing field", { ranAway: undefined }],
+    ["no habits", { habits: undefined }],
+    ["a habit count that is not whole", { habits: { ...NO_HABITS, hungrySpells: 1.5 } }],
   ])("rejects a pet with %s", (_name, damage) => {
     const backup = createBackup({ ...grownPet(), ...damage } as never, undefined, undefined, NOW);
     expect(validateBackup(JSON.parse(JSON.stringify(backup)))).toBeNull();

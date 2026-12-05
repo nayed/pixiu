@@ -5,7 +5,7 @@ import type { UsageReading, UsageSnapshot, UsageWindow } from "../usage/snapshot
 import { awakeMs } from "./awake";
 import { RULES, type Settings, WEEK_MS } from "./config";
 import { grow } from "./growth";
-import type { PetState } from "./state";
+import type { Habits, PetState } from "./state";
 
 export type PetEvent =
   /** `of: "week"` when the account has no session limit, so the points are weekly ones. */
@@ -72,6 +72,26 @@ function endsWithEmptyWeeks(weeks: number[]): boolean {
   );
 }
 
+/**
+ * True in the child and teen years, the only ones whose habits pick the adult
+ * (docs/ADULT-VARIANTS.md). The baby year is left out, and an adult is already decided.
+ */
+function growingUp(state: PetState): boolean {
+  return state.hatchedAt !== null && state.age >= RULES.childAge && state.age < RULES.adultAge;
+}
+
+/** Adds one to a habit count, in the years that count. */
+function countHabit(state: PetState, habit: keyof Habits): void {
+  if (growingUp(state)) state.habits = { ...state.habits, [habit]: state.habits[habit] + 1 };
+}
+
+/** Counts a hungry spell when the waking time without a meal has just crossed the threshold. */
+function countHungerSpell(state: PetState, hungerBefore: number): void {
+  if (hungerBefore < RULES.hungryAfterMs && state.hungerMs >= RULES.hungryAfterMs) {
+    countHabit(state, "hungrySpells");
+  }
+}
+
 export function step(previous: PetState, snapshot: UsageSnapshot, settings: Settings): StepResult {
   // While the pet can't see, nothing moves. Time for hunger and neglect is paused.
   if (!snapshot.ok) {
@@ -81,6 +101,7 @@ export function step(previous: PetState, snapshot: UsageSnapshot, settings: Sett
     if (!previous.blind && previous.reading) {
       const from = Date.parse(previous.reading.readAt);
       state.hungerMs += awakeMs(from, Date.parse(snapshot.readAt), settings.sleep);
+      countHungerSpell(state, previous.hungerMs);
     }
     return { state, events: [] };
   }
@@ -94,6 +115,8 @@ export function step(previous: PetState, snapshot: UsageSnapshot, settings: Sett
   // Hunger counts the waking time between reads, except across an outage.
   if (before && !previous.blind) {
     state.hungerMs += awakeMs(Date.parse(before.readAt), now, settings.sleep);
+    // Counted before any meal in this read: it went hungry, then ate.
+    countHungerSpell(state, previous.hungerMs);
   }
 
   // The weekly reset closes the week for the care rules. It is not a birthday: ages are
@@ -110,6 +133,7 @@ export function step(previous: PetState, snapshot: UsageSnapshot, settings: Sett
       // Only the week the pet watched goes into its history. Weeks it never saw are not
       // held against it, because usage from other devices may have happened unseen.
       state.weeks = [...state.weeks, state.weekPeak].slice(-RULES.conditionWeeks);
+      countHabit(state, "weeksSeen");
       // Babies don't run away. In the design that is for children and older.
       if (!state.ranAway && state.age >= RULES.childAge && endsWithEmptyWeeks(state.weeks)) {
         state.ranAway = true;
@@ -134,6 +158,18 @@ export function step(previous: PetState, snapshot: UsageSnapshot, settings: Sett
         ? rise(before.short, snapshot.short, sessionWasReset(before.short, snapshot.short, now))
         : 0;
     const bite = noSession ? weekly : sessionRise;
+
+    // A stuffed nap starts when the stomach fills to 100%. It counts once per session (or per week
+    // with no session limit), however much more is eaten on usage credits.
+    const stomach = snapshot.short ?? snapshot.long;
+    const stomachBefore = snapshot.short
+      ? before.short && !sessionWasReset(before.short, snapshot.short, now)
+        ? before.short.percent
+        : 0
+      : weekEnded
+        ? 0
+        : before.long.percent;
+    if (stomachBefore < 100 && stomach.percent >= 100) countHabit(state, "stuffedNaps");
 
     if (bite > 0 || weekly > 0) {
       state.lastMealAt = at;
