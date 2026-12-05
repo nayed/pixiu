@@ -110,16 +110,24 @@ const WARMTH_SCALE = 3;
  *
  * An egg from before version 4 keeps the same fraction of the way to hatching, so its cracks
  * stay as they were: its warmth is scaled to the longer incubation.
+ *
+ * A pet saved by a newer version, as after going back to an older build, is left as it is. The
+ * engine keeps every field it doesn't know and the version number, so the newer build finds
+ * them again. Upgrading it as an old pet would wipe its habits and triple an egg's warmth.
  */
 export function upgradePet(pet: SavedPet): PetState {
   if (pet.version === 5) return pet;
   if (pet.version === 4) return { ...pet, version: 5, habits: NO_HABITS };
-  const warmth = pet.hatchedAt === null ? pet.warmth * WARMTH_SCALE : pet.warmth;
-  const habits = NO_HABITS;
-  if (pet.version === 1) {
-    const xp = pet.hatchedAt === null ? 0 : pet.weekPeak;
-    return { ...pet, version: 5, warmth, xp, lastBirthday: null, habits };
+  if (pet.version === 1 || pet.version === 2 || pet.version === 3) {
+    const warmth = pet.hatchedAt === null ? pet.warmth * WARMTH_SCALE : pet.warmth;
+    const habits = NO_HABITS;
+    if (pet.version === 1) {
+      const xp = pet.hatchedAt === null ? 0 : pet.weekPeak;
+      return { ...pet, version: 5, warmth, xp, lastBirthday: null, habits };
+    }
+    if (pet.version === 2) return { ...pet, version: 5, warmth, lastBirthday: null, habits };
+    return { ...pet, version: 5, warmth, habits };
   }
-  if (pet.version === 2) return { ...pet, version: 5, warmth, lastBirthday: null, habits };
-  return { ...pet, version: 5, warmth, habits };
+  // Saved by a newer version: the types know only the versions so far.
+  return pet;
 }

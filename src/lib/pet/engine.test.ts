@@ -452,6 +452,19 @@ describe("an egg from before the longer incubation", () => {
   });
 });
 
+describe("a pet saved by a newer version, as after going back to an older build", () => {
+  it("is left as it is, and keeps what only the newer version knows through a meal", () => {
+    const sim = feed(child(), 100, S);
+    const newer = { ...sim.pet, version: 6, variant: "feaster" };
+    const upgraded = upgradePet(newer as never);
+    expect(upgraded).toBe(newer);
+
+    const fed = feed(wait({ ...sim, pet: upgraded }, 6 * HOUR, S), 100, S);
+    expect(fed.pet).toMatchObject({ version: 6, variant: "feaster" });
+    expect(fed.pet.habits).toMatchObject({ stuffedNaps: 2 });
+  });
+});
+
 describe("birthdays", () => {
   const later = (sim: Simulation, ms: number) => new Date(sim.fake.now + ms);
 
