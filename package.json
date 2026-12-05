@@ -8,6 +8,7 @@
   "packageManager": "pnpm@12.26.0",
   "scripts": {
     "dev": "wxt",
+    "dev:chrome": "PIXIU_OWN_CHROME=1 wxt",
     "build": "wxt build",
     "build:debug": "wxt build --mode debug",
     "artboards": "wxt build --mode debug && node scripts/artboards.mjs",

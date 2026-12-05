@@ -1,8 +1,19 @@
 import preact from "@preact/preset-vite";
 import { defineConfig } from "wxt";
 
+// `pnpm dev:chrome` sets this. It builds into the folder your own Chrome already loads, so the
+// extension keeps its ID and your pet, and it reloads Pixiu there on every change instead of
+// opening a fresh browser profile.
+// The config runs in Node, but the project's types are for the browser only.
+declare const process: { env: Record<string, string | undefined> };
+const ownChrome = process.env.PIXIU_OWN_CHROME === "1";
+
 export default defineConfig({
   srcDir: "src",
+  ...(ownChrome && {
+    outDirTemplate: "{{browser}}-mv{{manifestVersion}}",
+    webExt: { disabled: true },
+  }),
   manifest: {
     name: "Pixiu",
     description: "Your Claude plan usage as a virtual pet.",
