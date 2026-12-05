@@ -45,17 +45,17 @@ Then load `.output/chrome-mv3` as in steps 2 to 5 above.
 
 To work on Pixiu in your own Chrome, load `.output/chrome-mv3` once, then keep `pnpm dev:chrome` running: each save rebuilds that folder and reloads Pixiu, so your pet stays. It is a development build, with the debug page, so run `pnpm build` and reload once more when you stop.
 
-| Command            | What it does                                                           |
-| ------------------ | ---------------------------------------------------------------------- |
-| `pnpm dev`         | Builds on change and reloads the extension in a fresh browser profile. |
+| Command            | What it does                                                                                    |
+| ------------------ | ----------------------------------------------------------------------------------------------- |
+| `pnpm dev`         | Builds on change and reloads the extension in a fresh browser profile.                          |
 | `pnpm dev:chrome`  | Builds on change into `.output/chrome-mv3` and reloads Pixiu in your own Chrome, with your pet. |
-| `pnpm build`       | Release build into `.output/chrome-mv3`, without the debug page.       |
-| `pnpm build:debug` | The same build with the debug page, into `.output/chrome-mv3-debug`.   |
-| `pnpm zip`         | Release build, zipped as `pixiu-<version>-chrome.zip` for a release.   |
-| `pnpm artboards`   | Builds the debug extension and captures `docs/artboards` from it.      |
-| `pnpm test`        | Unit tests.                                                            |
-| `pnpm typecheck`   | Type check.                                                            |
-| `pnpm lint`        | Lint and format check. `pnpm format` fixes what it can.                |
+| `pnpm build`       | Release build into `.output/chrome-mv3`, without the debug page.                                |
+| `pnpm build:debug` | The same build with the debug page, into `.output/chrome-mv3-debug`.                            |
+| `pnpm zip`         | Release build, zipped as `pixiu-<version>-chrome.zip` for a release.                            |
+| `pnpm artboards`   | Builds the debug extension and captures `docs/artboards` from it.                               |
+| `pnpm test`        | Unit tests.                                                                                     |
+| `pnpm typecheck`   | Type check.                                                                                     |
+| `pnpm lint`        | Lint and format check. `pnpm format` fixes what it can.                                         |
 
 ## Layout
 
