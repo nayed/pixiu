@@ -9,6 +9,7 @@ import { DEFAULT_SETTINGS, WEEK_MS } from "@/lib/pet/config";
 import { describeEvent, describeView } from "@/lib/pet/describe";
 import { namePet } from "@/lib/pet/engine";
 import { growthOf } from "@/lib/pet/growth";
+import { describeHabits } from "@/lib/pet/habits";
 import { hungerMs, viewPet } from "@/lib/pet/view";
 import {
   createSimulation,
@@ -28,6 +29,7 @@ import { Overlay } from "@/ui/Overlay";
 import { PetPopup } from "@/ui/PetPopup";
 import { version } from "../../../package.json";
 import { IconPreview } from "./IconPreview";
+import { RealHabits } from "./RealHabits";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -120,6 +122,7 @@ export function App() {
 
         {/* Only inside the extension: the page can also be opened as a plain file to try it. */}
         {browser?.runtime?.id && <BackupSection />}
+        {browser?.runtime?.id && <RealHabits />}
 
         <section>
           <h2>Pretend pet</h2>
@@ -157,6 +160,8 @@ export function App() {
             <dd>{pet.hatchedAt === null ? "not hatched" : `${hungryHours} h`}</dd>
             <dt>Peak this week</dt>
             <dd>{pet.weekPeak}%</dd>
+            <dt>Habits, ages 1 to 11</dt>
+            <dd>{describeHabits(pet.habits)}</dd>
             <dt>Peaks of past weeks</dt>
             <dd>
               {pet.weeks.length > 0 ? pet.weeks.map((peak) => `${peak}%`).join(", ") : "none"}
