@@ -2,7 +2,7 @@
 // imitation: the browser draws the real one, in its own shape and font.
 
 import "./toolbar-icon.css";
-import { BADGE_COLORS, BADGE_TEXT_COLOR, type ToolbarIcon } from "@/lib/icon";
+import { BADGE_COLORS, BADGE_TEXT_COLORS, type ToolbarIcon } from "@/lib/icon";
 import { Sprite } from "./Sprite";
 
 export function ToolbarIconImage({ icon, scale }: { icon: ToolbarIcon; scale: number }) {
@@ -12,7 +12,7 @@ export function ToolbarIconImage({ icon, scale }: { icon: ToolbarIcon; scale: nu
       {icon.badge && (
         <span
           class="toolbar-badge"
-          style={{ background: BADGE_COLORS[icon.tone], color: BADGE_TEXT_COLOR }}
+          style={{ background: BADGE_COLORS[icon.tone], color: BADGE_TEXT_COLORS[icon.tone] }}
         >
           {icon.badge}
         </span>

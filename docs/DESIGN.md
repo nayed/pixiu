@@ -20,7 +20,7 @@ Color pixel art on dark navy panels. Hard edges, no rounded corners, no gradient
 | Growth (XP) | `#4aa8ff` on dark, `#2b6fd0` on the sky, number text `#8cc8ff` |
 | Egg warmth fill on the sky | `#e8590c` |
 | Weekly ruler fill on the sky | Green `#4fa354` under 25%, blue `#2b6fd0` from 25%, yellow `#f0b429` from 75%, red `#d93b3b` from 90% |
-| Toolbar badge, with text `#1d1b2e` | Number: the ruler's levels in lighter shades for contrast: green `#4fa354`, blue `#4aa8ff`, yellow `#f0b429`, red `#ff5c5c`. `!` and `zz` orange `#ff9a3c`, `?` gray `#c2c4cf` |
+| Toolbar badge | Number: white `#ffffff` text on the ruler's levels, in shades dark enough for it: green `#3a8540`, blue `#2b6fd0`, amber `#a86200` in place of yellow, red `#d93b3b`. `!` and `zz`: text `#1d1b2e` on orange `#ff9a3c`; `?`: the same text on gray `#c2c4cf` |
 | Scene sky | `#bfe8f2` |
 | Scene grass, grass edge | `#7cc96b`, `#4fa354` |
 | Pet body, body shade | `#5cc8a0`, `#3a9e7c` |
@@ -32,7 +32,7 @@ Color pixel art on dark navy panels. Hard edges, no rounded corners, no gradient
 | Can't-reach sky, ground, ground edge | `#d5d9e0`, `#a9b0a6`, `#8b9388` |
 | Eggshell, shell shade | `#fff6dc`, `#e6d3a3` |
 
-Food is orange and growth is blue everywhere. The two also differ in lightness, so they stay distinguishable without color. The weekly ruler is the exception: it turns from green to blue, yellow, and red as the week fills, and its percent is always written above it, so the color is never the only signal. The toolbar badge's number uses the same levels, for the same reason, with a lighter blue and red so its dark text stays readable.
+Food is orange and growth is blue everywhere. The two also differ in lightness, so they stay distinguishable without color. The weekly ruler is the exception: it turns from green to blue, yellow, and red as the week fills, and its percent is always written above it, so the color is never the only signal. The toolbar badge's number uses the same levels, for the same reason, in white on shades dark enough for it; its yellow darkens to amber.
 
 ### Type
 
@@ -138,7 +138,7 @@ See `artboards/*-toolbar-icon.png`. The icon is the face sprite for the pet's st
 | First run (account not found yet) | `!` |
 | Ran away, egg (account found) | None |
 
-The badge text is **Proposed**, and built as proposed. **Decided (Nayed, 2026-12-03):** the number's background takes the weekly ruler's color levels for its own percent: green under 25%, blue from 25%, yellow from 75%, red from 90%, in the badge shades listed under Colors. `!` and `zz` stay orange, and `?` gray. On a birthday the badge stays the same and the tooltip adds "Birthday today!". The dark outline disappears on dark toolbars, but the body color carries the shape. Check the icons on both light and dark themes.
+The badge text is **Proposed**, and built as proposed. **Decided (Nayed, 2026-12-03):** the number's background takes the weekly ruler's color levels for its own percent: green under 25%, blue from 25%, yellow from 75%, red from 90%, in the badge shades listed under Colors. **Decided (Nayed, 2026-12-05):** the number is white, so the shades are dark enough for white text, and yellow becomes amber. `!` and `zz` stay orange, and `?` gray, both with dark text. On a birthday the badge stays the same and the tooltip adds "Birthday today!". The dark outline disappears on dark toolbars, but the body color carries the shape. Check the icons on both light and dark themes.
 
 ### On-page overlay
 

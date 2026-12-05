@@ -2,7 +2,7 @@
 // which has no page, so the sprite is drawn on an offscreen canvas.
 
 import { browser } from "wxt/browser";
-import { BADGE_COLORS, BADGE_TEXT_COLOR, HATCH_FRAMES, type ToolbarIcon } from "./icon";
+import { BADGE_COLORS, BADGE_TEXT_COLORS, HATCH_FRAMES, type ToolbarIcon } from "./icon";
 import { paint, type Sprite } from "./sprites/sprites";
 
 /** 16 px for a normal screen, 32 px for a high-density one. */
@@ -25,7 +25,7 @@ export async function showIcon(icon: ToolbarIcon): Promise<void> {
     browser.action.setIcon({ imageData: draw(icon.sprite) }),
     browser.action.setBadgeText({ text: icon.badge }),
     browser.action.setBadgeBackgroundColor({ color: BADGE_COLORS[icon.tone] }),
-    browser.action.setBadgeTextColor({ color: BADGE_TEXT_COLOR }),
+    browser.action.setBadgeTextColor({ color: BADGE_TEXT_COLORS[icon.tone] }),
     browser.action.setTitle({ title: icon.title }),
   ]);
 }
