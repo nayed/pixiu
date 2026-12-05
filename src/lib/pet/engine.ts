@@ -178,9 +178,24 @@ export function step(previous: PetState, snapshot: UsageSnapshot, settings: Sett
   return { state, events };
 }
 
+const characters = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+
+/**
+ * Cuts text to at most `max` UTF-16 units, the same count the name fields' maxLength uses, but
+ * only between whole characters. A plain slice could split an emoji and leave half of it.
+ */
+function cutAtCharacter(text: string, max: number): string {
+  let end = 0;
+  for (const { segment } of characters.segment(text)) {
+    if (end + segment.length > max) break;
+    end += segment.length;
+  }
+  return text.slice(0, end);
+}
+
 /** Names or renames the pet. Does nothing before hatching or for a blank name. */
 export function namePet(state: PetState, name: string): PetState {
-  const cleaned = name.trim().replace(/\s+/g, " ").slice(0, RULES.maxNameLength).trim();
+  const cleaned = cutAtCharacter(name.trim().replace(/\s+/g, " "), RULES.maxNameLength).trim();
   if (state.hatchedAt === null || cleaned === "") return state;
   return { ...state, name: cleaned };
 }

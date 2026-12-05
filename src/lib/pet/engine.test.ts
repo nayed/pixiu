@@ -557,6 +557,14 @@ describe("namePet", () => {
     expect(namePet(pet, "A very long pet name").name).toBe("A very long");
   });
 
+  it.each([
+    ["a cat cut in half", "Mochi🐱🐱🐱🐱", "Mochi🐱🐱🐱"],
+    ["a skin tone cut off", "Mochi Dino👍🏽", "Mochi Dino"],
+    ["a family split up", "Mochi👨‍👩‍👧", "Mochi"],
+  ])("never leaves %s at the end of a long name", (_name, name, kept) => {
+    expect(namePet(hatched().pet, name).name).toBe(kept);
+  });
+
   it("keeps the old name when the new one is blank", () => {
     const pet = namePet(hatched().pet, "Mochi");
     expect(namePet(pet, "   ").name).toBe("Mochi");
