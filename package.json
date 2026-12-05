@@ -5,7 +5,7 @@
   "description": "A Chrome extension that shows your Claude plan usage as a virtual pet.",
   "license": "MIT",
   "type": "module",
-  "packageManager": "pnpm@12.21.0",
+  "packageManager": "pnpm@12.26.0",
   "scripts": {
     "dev": "wxt",
     "build": "wxt build",
@@ -24,10 +24,10 @@
     "preact": "^11.2.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.8",
+    "@biomejs/biome": "^2.6.10",
     "@preact/preset-vite": "^2.10.6",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.0",
+    "vitest": "^5.1.2",
     "wxt": "^0.21.5"
   }
 }
