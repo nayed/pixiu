@@ -6,10 +6,10 @@ Status words (Decided, Proposed, Open, Built, Replaced) are explained in README.
 
 The pet logic sees only this, refreshed on each poll:
 
-- `session.percent`: 0 to 100, or more with usage credits (see Usage credits). Whole numbers in every sample seen.
+- `session.percent`: 0 to 100, or more with usage credits, up to 1000 (see Usage credits). Whole numbers in every sample seen.
 - `session.resetsAt`: a time, or empty when no session is running.
 - The whole session is missing on an account with no session limit. See "Plans with no session limit" below.
-- `week.percent`: 0 to 100, or more with usage credits.
+- `week.percent`: 0 to 100, or more with usage credits, up to 1000.
 - `week.resetsAt`: a time.
 - Whether the read succeeded.
 
@@ -125,6 +125,7 @@ The age boundaries for child, teen, and adult were Claude's suggestion to match 
 - **Decided:** the popup's food line shows the overflow, for example "100% + 30% extra. Napping for 2 h 10 min".
 - **Decided:** weekly usage past 100% keeps earning XP, 1 XP a point as always.
 - **Built** as decided. The test account had credits off, so this follows the shape of the response, not an observed read.
+- **Built:** a percent above 1000, ten times a limit, can't be real usage. The read fails as "changed" (DATA.md), and the pet shows it can't reach Claude.
 
 ## Plans with no session limit
 
