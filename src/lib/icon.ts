@@ -19,17 +19,27 @@ export type ToolbarIcon = {
   title: string;
 };
 
-// The ruler's four colors, in shades light enough for the dark badge text: each passes 4.5:1
-// against it. Blue and red are lighter than the ruler's own (#2b6fd0, #d93b3b).
+// Numbers are white on the ruler's four colors, in shades dark enough for white: each passes
+// 4.5:1. Blue and red are the ruler's own; green is darker, and yellow darkens to amber.
+// `!`, `zz` and `?` keep dark text on light orange and gray.
 export const BADGE_COLORS: Record<BadgeTone, string> = {
   attention: "#ff9a3c",
   lost: "#c2c4cf",
-  green: "#4fa354",
-  blue: "#4aa8ff",
-  yellow: "#f0b429",
-  red: "#ff5c5c",
+  green: "#3a8540",
+  blue: "#2b6fd0",
+  yellow: "#a86200",
+  red: "#d93b3b",
 };
-export const BADGE_TEXT_COLOR = "#1d1b2e";
+const DARK_TEXT = "#1d1b2e";
+const WHITE_TEXT = "#ffffff";
+export const BADGE_TEXT_COLORS: Record<BadgeTone, string> = {
+  attention: DARK_TEXT,
+  lost: DARK_TEXT,
+  green: WHITE_TEXT,
+  blue: WHITE_TEXT,
+  yellow: WHITE_TEXT,
+  red: WHITE_TEXT,
+};
 
 export function toolbarIcon(view: PetView, pet: PetState, now: Date): ToolbarIcon {
   const title = `Pixiu: ${describeTitle(view)}`;

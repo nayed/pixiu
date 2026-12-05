@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toolbarIcon } from "./icon";
+import { BADGE_COLORS, BADGE_TEXT_COLORS, type BadgeTone, toolbarIcon } from "./icon";
 import { DEFAULT_SETTINGS as S } from "./pet/config";
 import { namePet } from "./pet/engine";
 import type { PetState } from "./pet/state";
@@ -120,6 +120,30 @@ describe("toolbarIcon", () => {
       const icon = iconOf(sim);
       expect(icon.badge.length).toBeLessThanOrEqual(3);
       expect(icon.title).toMatch(/^Pixiu: ./);
+    }
+  });
+});
+
+describe("badge colors", () => {
+  /** WCAG contrast ratio between two #rrggbb colors. */
+  const contrast = (a: string, b: string) => {
+    const channel = (hex: string, at: number) => {
+      const c = Number.parseInt(hex.slice(at, at + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    };
+    const luminance = (hex: string) =>
+      0.2126 * channel(hex, 1) + 0.7152 * channel(hex, 3) + 0.0722 * channel(hex, 5);
+    const [x, y] = [luminance(a), luminance(b)];
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  };
+
+  it.each(Object.keys(BADGE_COLORS) as BadgeTone[])("keeps %s text readable at 4.5:1", (tone) => {
+    expect(contrast(BADGE_COLORS[tone], BADGE_TEXT_COLORS[tone])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("writes numbers in white", () => {
+    for (const tone of ["green", "blue", "yellow", "red"] as const) {
+      expect(BADGE_TEXT_COLORS[tone]).toBe("#ffffff");
     }
   });
 });
