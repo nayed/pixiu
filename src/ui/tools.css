@@ -216,3 +216,25 @@ pre {
   padding: 16px;
   background: #1f1f1d;
 }
+
+/* The debug page's sheet of every drawing, on the scene's sky so the dark outlines show. */
+.sheet {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  background: #bfe8f2;
+  color: var(--ink);
+  overflow-x: auto;
+}
+
+.sheet-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.sheet-title {
+  flex: none;
+  width: 80px;
+  align-self: center;
+}
