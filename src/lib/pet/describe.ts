@@ -11,8 +11,12 @@ export function describeEvent(event: PetEvent): string {
       if (event.points === 0) return "Ate a little";
       return `Ate ${event.points}% of ${event.of === "week" ? "the week" : "a session"}`;
     case "hatched":
-      return "Hatched";
+      return `Hatched, ${event.family}`;
     case "birthday":
+      if (event.adult) {
+        const { variant, shape } = event.adult;
+        return `Birthday: now age ${event.age}, a ${variant} adult, shape ${shape.toUpperCase()}`;
+      }
       return `Birthday: now age ${event.age}`;
     case "ran-away":
       return "Ran away";

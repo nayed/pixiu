@@ -3,6 +3,7 @@
 
 import type { Settings } from "../pet/config";
 import { type PetEvent, step } from "../pet/engine";
+import type { Dice } from "../pet/form";
 import { newPet, type PetState } from "../pet/state";
 import { advance, createFakeClaude, type FakeClaude, read, use, useWeek } from "./fake-claude";
 
@@ -13,16 +14,18 @@ export type Simulation = {
   pet: PetState;
   /** Every event so far, oldest first. */
   events: PetEvent[];
+  /** Rolls the color family and the adult's shape. Math.random when not given. */
+  dice?: Dice;
 };
 
-export function createSimulation(now: Date, weekResetsAt: Date): Simulation {
-  return { fake: createFakeClaude(now, weekResetsAt), pet: newPet(now), events: [] };
+export function createSimulation(now: Date, weekResetsAt: Date, dice?: Dice): Simulation {
+  return { fake: createFakeClaude(now, weekResetsAt), pet: newPet(now), events: [], dice };
 }
 
 /** One poll: read the fake usage and run the engine on it. */
 export function poll(sim: Simulation, settings: Settings): Simulation {
-  const { state, events } = step(sim.pet, read(sim.fake), settings);
-  return { fake: sim.fake, pet: state, events: [...sim.events, ...events] };
+  const { state, events } = step(sim.pet, read(sim.fake), settings, sim.dice);
+  return { ...sim, pet: state, events: [...sim.events, ...events] };
 }
 
 /** Lets time pass, polling on the usual schedule along the way. */

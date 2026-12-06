@@ -15,7 +15,9 @@ import {
 import type { UsageReading, UsageWindow } from "../usage/snapshot";
 import { RULES, DEFAULT_SETTINGS as S, WEEK_MS } from "./config";
 import { namePet, type StepResult, step } from "./engine";
-import { newPet, type PetState, upgradePet } from "./state";
+import { STEADY_A } from "./form";
+import { xpToGrow } from "./growth";
+import { NO_HABITS, newPet, type PetState, upgradePet } from "./state";
 import { celebrationOf, hungerMs, isUnderfed, viewPet } from "./view";
 
 const MINUTE = 60_000;
@@ -26,8 +28,12 @@ const START = new Date("2026-11-16T12:00:00Z");
 const WEEK_RESET = new Date("2026-11-19T04:00:00Z");
 const TO_FIRST_RESET = WEEK_RESET.getTime() - START.getTime();
 
-/** A new install that has made its first read. */
-const install = () => poll(createSimulation(START, WEEK_RESET), S);
+/** A new install that has made its first read. Its dice always roll 0: a jade pet, shape A. */
+const install = () =>
+  poll(
+    createSimulation(START, WEEK_RESET, () => 0),
+    S,
+  );
 /** A pet that hatched by eating 30% of a session in one step. Its week is at 5%. */
 const hatched = () => feed(install(), 30, S);
 /** A child: hatched, then fed 50 points of the week, the 50 XP that age 1 costs. */
@@ -86,7 +92,7 @@ describe("the egg", () => {
     const sim = hatched();
     expect(sim.events).toEqual([
       { type: "ate", at: START.toISOString(), points: 30 },
-      { type: "hatched", at: START.toISOString() },
+      { type: "hatched", at: START.toISOString(), family: "jade" },
     ]);
     expect(view(sim)).toMatchObject({ kind: "pet", stage: "baby", age: 0, name: null });
   });
@@ -716,6 +722,95 @@ describe("habits", () => {
     let sim: Simulation = { ...grown, pet: { ...grown.pet, age: RULES.adultAge } };
     sim = wait(feed(sim, 100, S), TO_FIRST_RESET + 8 * HOUR, S);
     expect(habits(sim)).toMatchObject({ stuffedNaps: 0, hungrySpells: 0, weeksSeen: 0 });
+  });
+});
+
+describe("the color family", () => {
+  it("has none while the pet is an egg", () => {
+    expect(feed(install(), 29, S).pet.family).toBeNull();
+  });
+
+  it("is rolled when the egg hatches, and kept for life", () => {
+    // Half way along the shares: past jade's 40%, inside azure's 20%.
+    const sim = feed(
+      poll(
+        createSimulation(START, WEEK_RESET, () => 0.5),
+        S,
+      ),
+      30,
+      S,
+    );
+    expect(sim.pet.family).toBe("azure");
+    expect(sim.events.at(-1)).toEqual({
+      type: "hatched",
+      at: START.toISOString(),
+      family: "azure",
+    });
+
+    const later = feedWeek({ ...sim, dice: () => 0.99 }, 50, S);
+    expect(later.pet.age).toBe(1);
+    expect(later.pet.family).toBe("azure");
+  });
+});
+
+describe("the adult form", () => {
+  const RESETS = WEEK_RESET.toISOString();
+  /** A pet of this age with these habits, this much XP short of its next age. */
+  const pet = (age: number, habits: Partial<PetState["habits"]>, xpShort = 10): PetState => ({
+    ...newlyHatched(),
+    family: "rose",
+    age,
+    xp: xpToGrow(age) - xpShort,
+    habits: { ...NO_HABITS, ...habits },
+  });
+  /** Two reads five minutes apart, the second 10 points further into the week. */
+  const reads = [
+    reading("2026-11-17T10:00:00Z", 20, RESETS),
+    reading("2026-11-17T10:05:00Z", 30, RESETS),
+  ];
+  const grow = (from: PetState, dice = () => 0) =>
+    reads.reduce<StepResult>((result, read) => step(result.state, read, S, dice), {
+      state: from,
+      events: [],
+    });
+
+  it("is not picked before the pet is an adult", () => {
+    const { state } = grow(pet(10, { stuffedNaps: 40, weeksSeen: 4 }));
+    expect(state).toMatchObject({ age: 11, adult: null });
+  });
+
+  it("is picked on the birthday that makes the pet an adult: habits pick the variant", () => {
+    // 20 stuffed naps over 5 weeks is 4 a week, at or above the 3 that makes a feaster.
+    const { state, events } = grow(pet(11, { stuffedNaps: 20, hungrySpells: 3, weeksSeen: 5 }));
+    expect(state).toMatchObject({ age: 12, adult: { variant: "feaster", shape: "a" } });
+    expect(events.at(-1)).toMatchObject({
+      type: "birthday",
+      age: 12,
+      adult: { variant: "feaster", shape: "a" },
+    });
+    // The color is the one it hatched with; the variant only sets its tone.
+    expect(state.family).toBe("rose");
+  });
+
+  it("rolls the shape, one in three", () => {
+    const habits = { weeksSeen: 5 };
+    expect(grow(pet(11, habits), () => 0.4).state.adult).toEqual({ variant: "steady", shape: "b" });
+    expect(grow(pet(11, habits), () => 0.9).state.adult).toEqual({ variant: "steady", shape: "c" });
+  });
+
+  it("is picked even when one read jumps past age 12", () => {
+    const from = { ...pet(10, { hungrySpells: 60, weeksSeen: 6 }), xp: 0 };
+    // Ages 11, 12 and 13 cost 150, 160 and 170 XP. The second read brings the last 10.
+    const { state, events } = grow({ ...from, xp: 150 + 160 + 170 - 10 });
+    expect(state).toMatchObject({ age: 13, adult: { variant: "wild", shape: "a" } });
+    expect(events.filter((event) => event.type === "birthday")).toHaveLength(1);
+  });
+
+  it("never changes after it is picked", () => {
+    const adult: PetState = { ...pet(13, { stuffedNaps: 90, weeksSeen: 6 }), adult: STEADY_A };
+    const { state, events } = grow(adult);
+    expect(state).toMatchObject({ age: 14, adult: STEADY_A });
+    expect(events.at(-1)).toEqual({ type: "birthday", at: reads[1]?.readAt, age: 14 });
   });
 });
 

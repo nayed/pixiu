@@ -20,3 +20,22 @@ export type AdultForm = { variant: Variant; shape: Shape };
 
 /** Today's adult, and the form of every pet that grew up before variants. */
 export const STEADY_A: AdultForm = { variant: "steady", shape: "a" };
+
+/** A number from 0 up to 1, as Math.random gives. The engine takes one so tests can fix it. */
+export type Dice = () => number;
+
+/** The family of a pet that is hatching, weighted by each family's share of eggs. */
+export function rollFamily(dice: Dice): Family {
+  const total = FAMILIES.reduce((sum, family) => sum + colors.families[family].share, 0);
+  let roll = dice() * total;
+  for (const family of FAMILIES) {
+    roll -= colors.families[family].share;
+    if (roll < 0) return family;
+  }
+  return FIRST_FAMILY;
+}
+
+/** The adult's shape: one in three each (ADULT-VARIANTS.md, The nine shapes). */
+export function rollShape(dice: Dice): Shape {
+  return SHAPES[Math.floor(dice() * SHAPES.length)] ?? "a";
+}
