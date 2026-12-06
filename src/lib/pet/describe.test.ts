@@ -106,7 +106,14 @@ describe("describeEvent", () => {
     const at = "2026-12-06T10:00:00Z";
     expect(describeEvent({ type: "hatched", at, family: "violet" })).toBe("Hatched, violet");
     expect(describeEvent({ type: "birthday", at, age: 12, adult: feaster.adult })).toBe(
-      "Birthday: now age 12, a feaster adult, shape B",
+      "Birthday: now age 12, a feaster, shape B",
+    );
+    // The same names as the tooltip: the steady one is just an adult.
+    expect(describeEvent({ type: "birthday", at, age: 12, adult: STEADY_A })).toBe(
+      "Birthday: now age 12, an adult, shape A",
+    );
+    expect(describeEvent({ type: "birthday", at, age: 12, adult: wild.adult })).toBe(
+      "Birthday: now age 12, a wild adult, shape C",
     );
     expect(describeEvent({ type: "birthday", at, age: 13 })).toBe("Birthday: now age 13");
   });

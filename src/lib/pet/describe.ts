@@ -91,8 +91,10 @@ export function describeEvent(event: PetEvent): string {
       return `Hatched, ${event.family}`;
     case "birthday":
       if (event.adult) {
+        // Named as the tooltip names it, "a feaster", and the shape by its letter for the log.
         const { variant, shape } = event.adult;
-        return `Birthday: now age ${event.age}, a ${variant} adult, shape ${shape.toUpperCase()}`;
+        const adult = withArticle(ADULT_NAMES[variant]);
+        return `Birthday: now age ${event.age}, ${adult}, shape ${shape.toUpperCase()}`;
       }
       return `Birthday: now age ${event.age}`;
     case "ran-away":
