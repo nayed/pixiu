@@ -227,6 +227,17 @@ const BOARDS: Record<string, () => ComponentChildren> = {
   "grew-up-popup": () => (
     <Popup pet={pet({ age: 7, xp: 12, week: 82, birthday: { hoursAgo: 2, fromAge: 6 } })} />
   ),
+  "grew-up-feaster-popup": () => (
+    <Popup
+      pet={pet({
+        age: 12,
+        xp: 4,
+        week: 94,
+        birthday: { hoursAgo: 2, fromAge: 11 },
+        adult: { variant: "feaster", shape: "b" },
+      })}
+    />
+  ),
   "birthday-on-page-overlay": () => (
     <ClaudePage pet={pet({ age: 4, xp: 6, week: 41, birthday: { hoursAgo: 2, fromAge: 3 } })} />
   ),

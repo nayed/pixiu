@@ -2,6 +2,7 @@
 // the same every time: the same countdowns, the same moods, whatever the date or time zone.
 
 import { RULES, type Settings } from "@/lib/pet/config";
+import { type AdultForm, STEADY_A } from "@/lib/pet/form";
 import { newPet, type PetState } from "@/lib/pet/state";
 import type { UsageFailureReason } from "@/lib/usage/snapshot";
 
@@ -51,9 +52,11 @@ type Look = {
   seenMinutesAgo?: number;
   /** A birthday this many hours ago, from this age to the pet's age. */
   birthday?: { hoursAgo: number; fromAge: number };
+  /** The adult's form. Steady A, today's adult, unless given. */
+  adult?: AdultForm;
 };
 
-/** A hatched pet, named Pixiu, in the mood asked for. */
+/** A hatched pet, named Pixiu, in the mood asked for. Jade, so the pictures stay comparable. */
 export function pet(look: Look = {}): PetState {
   const { age = 6, xp = 0, name = "Pixiu", mood = "happy", session = 62, week = 41 } = look;
   const ateAt =
@@ -78,6 +81,8 @@ export function pet(look: Look = {}): PetState {
     // Thin weeks for the sulky pet, good ones for everyone else.
     weeks: mood === "sulky" ? [12, 9, 14] : [64, 71, 58],
     ranAway: look.ranAway ?? false,
+    family: "jade",
+    adult: age >= RULES.adultAge ? (look.adult ?? STEADY_A) : null,
   };
 }
 
