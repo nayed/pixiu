@@ -216,8 +216,12 @@ function StillActor(props: { sprite: SpriteData; label: string; top?: number }) 
   );
 }
 
-/** Two patches of body color over the top of the eyes, shown for a moment every few seconds. */
-function Blink({ row }: { row: number }) {
+/**
+ * Two patches of body color over the top of the eyes, shown for a moment every few seconds. The
+ * color is the body's in the drawing it blinks on, so it follows the pet's family and tone.
+ */
+function Blink({ row, on }: { row: number; on: SpriteData }) {
+  const background = on.palette.y;
   return (
     <>
       {[4, 10].map((column) => (
@@ -225,7 +229,7 @@ function Blink({ row }: { row: number }) {
           key={column}
           class="px-blink"
           aria-hidden="true"
-          style={place(column * UNIT, row * UNIT)}
+          style={{ ...place(column * UNIT, row * UNIT), background }}
         />
       ))}
     </>
@@ -420,14 +424,11 @@ function Hatching(props: PetPopupProps & { stage: Stage; look: Look; frame: Hatc
   let actor: ComponentChildren;
   if (!baby) {
     // Left unnamed past its first birthday: no shell anymore, but it still needs a name.
+    const body = bodySprite(stage, "happy", look);
     actor = (
       <div class="px-actor px-bob" style={stand(96, actorTop(stage))}>
-        <Sprite
-          sprite={bodySprite(stage, "happy", look)}
-          scale={UNIT}
-          label="Your pet, waiting for a name"
-        />
-        <Blink row={blinkRow(stage, look)} />
+        <Sprite sprite={body} scale={UNIT} label="Your pet, waiting for a name" />
+        <Blink row={blinkRow(stage, look)} on={body} />
       </div>
     );
   } else if (frame === "cracked") {
@@ -451,14 +452,15 @@ function Hatching(props: PetPopupProps & { stage: Stage; look: Look; frame: Hatc
       </div>
     );
   } else {
+    const hatched = hatchedSprite(look);
     actor = (
       <div class="px-actor px-hop" style={stand(96, 56)}>
         <Sprite
-          sprite={hatchedSprite(look)}
+          sprite={hatched}
           scale={UNIT}
           label="A baby pet sitting in the bottom half of its eggshell, wearing the top half as a hat"
         />
-        <Blink row={HATCHED_BLINK_ROW} />
+        <Blink row={HATCHED_BLINK_ROW} on={hatched} />
       </div>
     );
   }
@@ -573,6 +575,7 @@ function Pet(props: {
 
   const motion = mood === "stuffed" ? "px-napping" : mood === "eating" ? "px-eating" : "";
   const blinks = mood === "happy" || mood === "hungry" || mood === "eating";
+  const body = bodySprite(stage, mood, look);
   // On its birthday a happy pet hops instead of bobbing. Other moods keep their own motion, but
   // bob up rather than down, so their feet stay clear of the banner on the grass.
   const movement = !celebrating
@@ -602,11 +605,11 @@ function Pet(props: {
         )}
         <div class={`px-actor ${movement}`} style={stand(76, top)}>
           <Sprite
-            sprite={bodySprite(stage, mood, look)}
+            sprite={body}
             scale={UNIT}
             label={`${STAGE_LABEL[stage](name)}, ${mood}${celebrating ? ", celebrating its birthday" : ""}`}
           />
-          {blinks && <Blink row={blinkRow(stage, look)} />}
+          {blinks && <Blink row={blinkRow(stage, look)} on={body} />}
         </div>
         {mood === "eating" && (
           // In front of the mouth, overlapping the cheek, so it reads as being eaten.

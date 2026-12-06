@@ -10,7 +10,6 @@
   --text-secondary: #b9b4d9;
   --food: #ff9a3c;
   --growth: #4aa8ff;
-  --body: #5cc8a0;
   --heading: "Jersey 15", "Courier New", monospace;
 
   display: flex;
@@ -116,7 +115,6 @@
   position: absolute;
   width: 10px;
   height: 5px;
-  background: var(--body);
   opacity: 0;
 }
 
