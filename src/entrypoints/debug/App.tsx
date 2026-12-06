@@ -5,7 +5,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { browser } from "wxt/browser";
 import { toolbarIcon } from "@/lib/icon";
-import { DEFAULT_SETTINGS, WEEK_MS } from "@/lib/pet/config";
+import { DEFAULT_SETTINGS, RULES, WEEK_MS } from "@/lib/pet/config";
 import { describeEvent, describeView } from "@/lib/pet/describe";
 import { namePet } from "@/lib/pet/engine";
 import { FAMILIES, type Family, SHAPES, type Shape, VARIANTS, type Variant } from "@/lib/pet/form";
@@ -69,6 +69,23 @@ function withLook(pet: PetState, forced: Forced): PetState {
   const variant = forced.variant ?? pet.adult?.variant ?? "steady";
   const shape = forced.shape ?? pet.adult?.shape ?? "a";
   return { ...pet, family, adult: { variant, shape } };
+}
+
+/** A look in words: "rose, feaster B". */
+function lookWords(pet: PetState): string {
+  const family = pet.family ?? "no color before hatching";
+  return pet.adult ? `${family}, ${pet.adult.variant} ${pet.adult.shape.toUpperCase()}` : family;
+}
+
+/**
+ * The look the previews draw, then what the pet rolled if forcing changed it, then the variant
+ * its habits would pick if it hasn't grown up yet.
+ */
+function describeLook(drawn: PetState, rolled: PetState): string {
+  const shown = lookWords(drawn);
+  const forced = shown === lookWords(rolled) ? "" : ` (forced; rolled ${lookWords(rolled)})`;
+  const grows = rolled.adult ? "" : `. Would grow into: ${pickVariant(rolled.habits)}`;
+  return `${shown}${forced}${grows}`;
 }
 
 function when(time: number | string | null): string {
@@ -181,15 +198,10 @@ export function App() {
             <dd>{pet.hatchedAt === null ? "not hatched" : `${hungryHours} h`}</dd>
             <dt>Peak this week</dt>
             <dd>{pet.weekPeak}%</dd>
-            <dt>Habits, ages 1 to 11</dt>
+            <dt>Habits, ages 1 to {RULES.adultAge - 1}</dt>
             <dd>{describeHabits(pet.habits)}</dd>
             <dt>Look</dt>
-            <dd>
-              {rolled.family ?? "no color before hatching"}
-              {rolled.adult
-                ? `, ${rolled.adult.variant} ${rolled.adult.shape.toUpperCase()}`
-                : `, would grow into: ${pickVariant(rolled.habits)}`}
-            </dd>
+            <dd>{describeLook(pet, rolled)}</dd>
             <dt>Peaks of past weeks</dt>
             <dd>
               {pet.weeks.length > 0 ? pet.weeks.map((peak) => `${peak}%`).join(", ") : "none"}
@@ -373,21 +385,26 @@ export function App() {
             <button
               type="button"
               class="button"
-              disabled={rolled.hatchedAt === null || rolled.age >= 12}
+              // A failed read changes nothing, so it can't be the birthday.
+              disabled={
+                rolled.hatchedAt === null || rolled.age >= RULES.adultAge || fake.failure !== null
+              }
               onClick={() => {
-                // Just short of age 12, with the XP for it, so the next read is the birthday
-                // where the habits pick the variant and a roll the shape.
-                const teen = { ...rolled, age: 11, xp: xpToGrow(11) };
+                // Just short of the adult age, with the XP for it, so the next read is the
+                // birthday where the habits pick the variant and a roll the shape.
+                const age = RULES.adultAge - 1;
+                const teen = { ...rolled, age, xp: xpToGrow(age) };
                 setSim(poll({ ...sim, pet: teen }, settings));
               }}
             >
-              Grow up to 12
+              Grow up to {RULES.adultAge}
             </button>
           </div>
           <p class="detail">
             Forcing changes how the pretend pet is drawn, not what it rolled. The variant and shape
-            show once it is an adult. "Grow up to 12" gives it the XP for its 12th birthday, where
-            its habits pick the variant and a roll the shape; a name shows the banner.
+            show once it is an adult. "Grow up to {RULES.adultAge}" gives it the XP for that
+            birthday, where its habits pick the variant and a roll the shape; a name shows the
+            banner. It needs the reads to work.
           </p>
         </section>
 
