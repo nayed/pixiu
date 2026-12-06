@@ -2,7 +2,7 @@
 // It holds the pet, the settings, and the log. It leaves out the organization ID and the raw
 // usage response, which are account details and are learned again on their own.
 
-import type { Settings } from "./pet/config";
+import { RULES, type Settings } from "./pet/config";
 import { FAMILIES, SHAPES, VARIANTS } from "./pet/form";
 import { type PetState, type SavedPet, upgradePet } from "./pet/state";
 import type { LogEntry } from "./store";
@@ -73,10 +73,7 @@ const isOneOf = (list: readonly string[], value: unknown) =>
   typeof value === "string" && list.includes(value);
 
 function isAdultForm(value: unknown): boolean {
-  return (
-    value === null ||
-    (isRecord(value) && isOneOf(VARIANTS, value.variant) && isOneOf(SHAPES, value.shape))
-  );
+  return isRecord(value) && isOneOf(VARIANTS, value.variant) && isOneOf(SHAPES, value.shape);
 }
 
 /**
@@ -91,11 +88,15 @@ function hasVersionFields(value: Fields): boolean {
   if (value.version === 3 || value.version === 4) return birthdayFields;
   const habitFields = birthdayFields && isHabits(value.habits);
   if (value.version === 5) return habitFields;
+  if (value.version !== 6 || !habitFields) return false;
+  // The family is rolled at hatching and the form on the birthday that makes an adult, never
+  // again. A hatched pet without a family would stay jade for good, and a form on record before
+  // that birthday would be kept instead of the one its habits pick.
+  const hatched = value.hatchedAt !== null;
+  const grown = typeof value.age === "number" && value.age >= RULES.adultAge;
   return (
-    value.version === 6 &&
-    habitFields &&
-    (value.family === null || isOneOf(FAMILIES, value.family)) &&
-    isAdultForm(value.adult)
+    (hatched ? isOneOf(FAMILIES, value.family) : value.family === null) &&
+    (grown ? isAdultForm(value.adult) : value.adult === null)
   );
 }
 

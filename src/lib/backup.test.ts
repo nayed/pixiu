@@ -140,7 +140,8 @@ describe("backup", () => {
   });
 
   it("drops fields the pet does not have, at every level", () => {
-    const pet = grownPet();
+    // An adult, so it has a form to carry an extra field.
+    const pet = { ...grownPet(), age: 13 };
     const edited = {
       ...pet,
       orgId: "secret",
@@ -183,9 +184,14 @@ describe("backup", () => {
     ["a last full window that is not a time", { habits: { ...NO_HABITS, lastFullWindow: "soon" } }],
     ["an unknown color family", { family: "amber" }],
     ["no color family field", { family: undefined }],
-    ["an unknown variant", { adult: { variant: "sleepy", shape: "a" } }],
-    ["an unknown shape", { adult: { variant: "wild", shape: "d" } }],
+    ["an unknown variant", { age: 13, adult: { variant: "sleepy", shape: "a" } }],
+    ["an unknown shape", { age: 13, adult: { variant: "wild", shape: "d" } }],
     ["no adult field", { adult: undefined }],
+    // What the engine never saves, and could not fix: the rolls happen once.
+    ["no color family once hatched", { family: null }],
+    ["a color family before hatching", { hatchedAt: null }],
+    ["no adult form at the adult age", { age: 13 }],
+    ["an adult form before the adult age", { adult: { variant: "wild", shape: "c" } }],
   ])("rejects a pet with %s", (_name, damage) => {
     const backup = createBackup({ ...grownPet(), ...damage } as never, undefined, undefined, NOW);
     expect(validateBackup(JSON.parse(JSON.stringify(backup)))).toBeNull();
