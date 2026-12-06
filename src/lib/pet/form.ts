@@ -45,8 +45,17 @@ export type Look = { family: Family; adult: AdultForm };
 
 /**
  * A pet's look. Where nothing is on record, it is jade and Steady A, as every pet was before
- * families and variants.
+ * families and variants. So is a family or form this build doesn't know, as from a newer build
+ * that added one: it has no colors or drawings for it here.
  */
 export function lookOf(pet: { family: Family | null; adult: AdultForm | null }): Look {
-  return { family: pet.family ?? FIRST_FAMILY, adult: pet.adult ?? STEADY_A };
+  const { family, adult } = pet;
+  const known = (list: readonly string[], value: string) => list.includes(value);
+  return {
+    family: family !== null && known(FAMILIES, family) ? family : FIRST_FAMILY,
+    adult:
+      adult !== null && known(VARIANTS, adult.variant) && known(SHAPES, adult.shape)
+        ? adult
+        : STEADY_A,
+  };
 }
