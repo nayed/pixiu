@@ -47,6 +47,7 @@ Every drawing sits on a 16 x 16 grid, except the cookie (8 x 8) and the sparkle 
 
 - `assets/sprites.json` holds each sprite as rows of characters plus a palette. `.` is transparent.
 - `assets/sprites/*.png` holds the same sprites at 1x with transparency. Scale them with nearest-neighbor only (`image-rendering: pixelated` in CSS).
+- The baby's blue tears have their own palette letter, `t`. They used `b`, the belly's letter, until color families, which replace `y`, `o`, `b` and `p` (COLOR-FAMILIES.md) and would have turned the tears into the belly color.
 
 | Use | Scale | Size |
 |---|---|---|

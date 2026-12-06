@@ -205,7 +205,7 @@
         "..kyyyyyyyyyyk..",
         "..kyweyyyyweyk..",
         "..kyeeyyyyeeyk..",
-        "..kyybkkkkbyyk..",
+        "..kyytkkkktyyk..",
         "..kyyykrrkyyok..",
         "...kooykkyook...",
         "....kkkkkkkk....",
@@ -216,7 +216,7 @@
         "w": "#fff6dc",
         "y": "#5cc8a0",
         "e": "#1d1b2e",
-        "b": "#4aa8ff",
+        "t": "#4aa8ff",
         "r": "#8a2b3a",
         "o": "#3a9e7c"
       }
@@ -855,8 +855,8 @@
         "kyykkkyyyykkkyyk",
         "kyykwkyyyykwkyyk",
         "kyykkkyyyykkkyyk",
-        "kyyybyyyyyybyyyk",
-        "kyyybyyyyyybyyyk",
+        "kyyytyyyyyytyyyk",
+        "kyyytyyyyyytyyyk",
         "kyyyyykkkkyyyyyk",
         "kyyyyykrrkyyyyyk",
         "kyyyyykkkkyyyyyk",
@@ -867,7 +867,7 @@
         "k": "#1d1b2e",
         "w": "#fff6dc",
         "y": "#5cc8a0",
-        "b": "#4aa8ff",
+        "t": "#4aa8ff",
         "r": "#8a2b3a"
       }
     },
