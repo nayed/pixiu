@@ -26,7 +26,7 @@ export type PetView = (
       /** Its color family and adult form, which every drawing of it follows. */
       look: Look;
     }
-  | { kind: "ran-away"; stage: Stage; age: number; name: string | null }
+  | { kind: "ran-away"; stage: Stage; age: number; name: string | null; look: Look }
 ) & {
   /** Set while usage can't be read. The surfaces show the gray "can't reach Claude" pet. */
   unreachable: UsageFailureReason | null;
@@ -130,9 +130,9 @@ export function viewPet(state: PetState, now: Date, settings: Settings): PetView
   }
   const { age, name } = state;
   const stage = stageFor(age);
-  if (state.ranAway) return { kind: "ran-away", stage, age, name, unreachable };
+  const look = lookOf(state);
+  if (state.ranAway) return { kind: "ran-away", stage, age, name, unreachable, look };
   const mood = moodFor(state, stage, now, settings);
   const celebrating = celebrationOf(state, now);
-  const look = lookOf(state);
   return { kind: "pet", stage, mood, age, name, unreachable, celebrating, look };
 }

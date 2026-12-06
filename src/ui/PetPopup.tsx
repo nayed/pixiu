@@ -9,7 +9,8 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { agoText, timeLeftText } from "@/lib/format";
 import { RULES, type Settings } from "@/lib/pet/config";
-import type { Look } from "@/lib/pet/form";
+import { colorWords, describeAdult, stageName, withArticle } from "@/lib/pet/describe";
+import type { Look, Variant } from "@/lib/pet/form";
 import { growthOf, xpToGrow } from "@/lib/pet/growth";
 import type { PetState } from "@/lib/pet/state";
 import {
@@ -458,7 +459,7 @@ function Hatching(props: PetPopupProps & { stage: Stage; look: Look; frame: Hatc
         <Sprite
           sprite={hatched}
           scale={UNIT}
-          label="A baby pet sitting in the bottom half of its eggshell, wearing the top half as a hat"
+          label={`A ${colorWords("baby", look)} baby pet sitting in the bottom half of its eggshell, wearing the top half as a hat`}
         />
         <Blink row={HATCHED_BLINK_ROW} on={hatched} />
       </div>
@@ -509,13 +510,20 @@ function Hatching(props: PetPopupProps & { stage: Stage; look: Look; frame: Hatc
 
 // The pet
 
-const STAGE_LABEL: Record<Stage, (name: string) => string> = {
-  baby: (name) => `${name} as a baby, a small jade green pet wearing a piece of eggshell`,
-  child: (name) => `${name}, a jade green pixel-art pet with two small horns`,
-  teen: (name) => `${name} as a teen, a taller jade green pet with long horns and a tuft of hair`,
-  adult: (name) =>
-    `${name} as an adult, a broad jade green pet with big curved horns and a pale chest`,
-};
+/** The pet for screen readers: what it is and what it looks like, its color and shape included. */
+function petLabel(name: string, stage: Stage, look: Look): string {
+  const color = colorWords(stage, look);
+  switch (stage) {
+    case "baby":
+      return `${name} as a baby, a small ${color} pet wearing a piece of eggshell`;
+    case "child":
+      return `${name}, a ${color} pixel-art pet with two small horns`;
+    case "teen":
+      return `${name} as a teen, a taller ${color} pet with long horns and a tuft of hair`;
+    case "adult":
+      return `${name} as ${withArticle(stageName(stage, look))}, ${describeAdult(look)}`;
+  }
+}
 
 /** Where the "z Z" of a napping pet sits, by stage. */
 const NAP_SPOT: Record<Stage, { left: number; top: number }> = {
@@ -550,12 +558,28 @@ function foodNote(mood: Mood, pet: PetState, stomach: UsageWindow, now: Date): s
   return "No session running";
 }
 
-/** The banner on the grass on a birthday. Growing into a new stage gets its own. */
-const BANNERS: Record<Stage, string> = {
-  baby: "Happy birthday!",
-  child: "Now a child!",
-  teen: "Now a teen!",
-  adult: "Now an adult!",
+/**
+ * The banner on the grass on a birthday. Growing into a new stage gets its own, and the adult
+ * says which one it became; the steady one is simply an adult.
+ */
+function bannerFor(celebrating: Celebration, look: Look): string {
+  switch (celebrating.newStage) {
+    case null:
+    case "baby":
+      return "Happy birthday!";
+    case "child":
+      return "Now a child!";
+    case "teen":
+      return "Now a teen!";
+    case "adult":
+      return ADULT_BANNERS[look.adult.variant];
+  }
+}
+
+const ADULT_BANNERS: Record<Variant, string> = {
+  feaster: "Now an adult! A feaster.",
+  steady: "Now an adult!",
+  wild: "Now an adult! A wild one.",
 };
 
 function Pet(props: {
@@ -597,9 +621,7 @@ function Pet(props: {
       <Scene clouds>
         {celebrating && (
           <>
-            <p class="px-banner">
-              {celebrating.newStage ? BANNERS[celebrating.newStage] : "Happy birthday!"}
-            </p>
+            <p class="px-banner">{bannerFor(celebrating, look)}</p>
             <Sparkles spots={BIRTHDAY_SPARKLES} />
           </>
         )}
@@ -607,7 +629,7 @@ function Pet(props: {
           <Sprite
             sprite={body}
             scale={UNIT}
-            label={`${STAGE_LABEL[stage](name)}, ${mood}${celebrating ? ", celebrating its birthday" : ""}`}
+            label={`${petLabel(name, stage, look)}, ${mood}${celebrating ? ", celebrating its birthday" : ""}`}
           />
           {blinks && <Blink row={blinkRow(stage, look)} on={body} />}
         </div>
