@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pixiu color families</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Jersey+15&amp;family=VT323&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*,*::before{box-sizing:border-box}
+a{color:#8cc8ff}a:hover{color:#bfe0ff}
+input::placeholder{color:#b9b4d9;opacity:1}
+
+</style>
+</helmet>
+<div style="display: flex; flex-direction: column; gap: 0; width: 1126px; height: 852px; padding: 40px; background: #1d1b2e; color: #f3f1ff; font-family: 'VT323', 'Courier New', monospace; font-size: 20px; line-height: 1.1">
+<h1 style="margin: 0 0 8px; font-family: 'Jersey 15', 'Courier New', monospace; font-size: 40px; font-weight: 400; line-height: 1">Color families</h1>
+<p style="margin: 0 0 24px; color: #b9b4d9">A pet hatches in one family and keeps it for life. As an adult, its variant sets the tone: soft for the feaster, as hatched for steady, vivid for the wild one.</p>
+<div style="display: flex; gap: 12px; padding-left: 190px">
+<p style="margin: 0; width: 112px; text-align: center; font-family: 'Jersey 15', 'Courier New', monospace; font-size: 22px; line-height: 1">Baby</p>
+<p style="margin: 0; width: 112px; text-align: center; font-family: 'Jersey 15', 'Courier New', monospace; font-size: 22px; line-height: 1">Child</p>
+<p style="margin: 0; width: 112px; text-align: center; font-family: 'Jersey 15', 'Courier New', monospace; font-size: 22px; line-height: 1">Teen</p>
+<p style="margin: 0; width: 112px; text-align: center; font-family: 'Jersey 15', 'Courier New', monospace; font-size: 22px; line-height: 1">Steady adult</p>
+<p style="margin: 0; width: 112px; text-align: center; font-family: 'Jersey 15', 'Courier New', monospace; font-size: 22px; line-height: 1">Feaster</p>
+<p style="margin: 0; width: 112px; text-align: center; font-family: 'Jersey 15', 'Courier New', monospace; font-size: 22px; line-height: 1">Wild</p>
+<p style="margin: 0; width: 112px; text-align: center; font-family: 'Jersey 15', 'Courier New', monospace; font-size: 22px; line-height: 1">Sulky adult</p>
+</div>
+<div style="display: flex; gap: 12px; padding-left: 190px; margin: 4px 0 12px">
+<p style="margin: 0; width: 112px; text-align: center; color: #b9b4d9; font-size: 18px">base</p>
+<p style="margin: 0; width: 112px; text-align: center; color: #b9b4d9; font-size: 18px">base</p>
+<p style="margin: 0; width: 112px; text-align: center; color: #b9b4d9; font-size: 18px">base</p>
+<p style="margin: 0; width: 112px; text-align: center; color: #b9b4d9; font-size: 18px">base</p>
+<p style="margin: 0; width: 112px; text-align: center; color: #b9b4d9; font-size: 18px">pastel</p>
+<p style="margin: 0; width: 112px; text-align: center; color: #b9b4d9; font-size: 18px">vivid</p>
+<p style="margin: 0; width: 112px; text-align: center; color: #b9b4d9; font-size: 18px">sulky</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{families}}" as="f" hint-placeholder-count="4">
+<div style="display: flex; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 4px; width: 190px">
+<h2 style="margin: 0; font-family: 'Jersey 15', 'Courier New', monospace; font-size: 30px; font-weight: 400; line-height: 1">{{f.name}}</h2>
+<p style="margin: 0; color: #b9b4d9">{{f.share}}% of eggs</p>
+<div style="display: flex; gap: 4px; margin-top: 4px">
+<div title="pastel" style="width: 24px; height: 24px; background: {{f.swatchPastel}}"></div>
+<div title="base" style="width: 24px; height: 24px; background: {{f.swatchBase}}"></div>
+<div title="vivid" style="width: 24px; height: 24px; background: {{f.swatchVivid}}"></div>
+</div>
+</div>
+<div style="display: flex; gap: 12px">
+<sc-for list="{{f.cells}}" as="c" hint-placeholder-count="7">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px; width: 112px">
+<div style="position: relative; width: 112px; height: 112px; background: #bfe8f2">
+<div aria-hidden="true" style="position: absolute; right: 0; bottom: 0; left: 0; height: 20px; border-top: 4px solid #4fa354; background: #7cc96b"></div>
+<div role="img" aria-label="{{c.label}}" style="position: absolute; left: 16px; top: 12px; width: 80px; height: 80px"><div style="position: absolute; left: -5px; top: -5px; width: 5px; height: 5px; box-shadow: {{c.big}}"></div></div>
+</div>
+<div style="position: relative; width: 16px; height: 16px"><div style="position: absolute; left: -1px; top: -1px; width: 1px; height: 1px; box-shadow: {{c.small}}"></div></div>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"feasterShape": {"editor": "enum", "options": ["a", "b", "c"], "default": "a"}, "wildShape": {"editor": "enum", "options": ["a", "b", "c"], "default": "a"}, "$preview": {"width": 1126, "height": 852}}'>
+class Component extends DCLogic {
+sprites() {
+return {"baby-body-happy": {"rows": ["................", "................", "................", "................", "......kkkk......", ".....kwwwwk.....", "....kwkwwkwk....", "...kkykyykykk...", "..kyyyyyyyyyyk..", "..kyweyyyyweyk..", "..kyeeyyyyeeyk..", "..kpyyykkyyypk..", "..kyyyyyyyyyok..", "...kooyyyyook...", "....kkkkkkkk....", "................"], "palette": {"k": "#1d1b2e", "w": "#fff6dc", "y": "#5cc8a0", "e": "#1d1b2e", "p": "#ff7a90", "o": "#3a9e7c"}}, "child-body-happy": {"rows": ["................", "....kk....kk....", "...khhk..khhk...", "..kkhhkkkkhhkk..", ".kyyyyyyyyyyyyk.", ".kyyyyyyyyyyyyk.", "kyyyyyyyyyyyyyyk", "kyyyweyyyyweyyyk", "kyyyeeyyyyeeyyyk", "kyppyyyyyyyyppyk", "kyyyyykyykyyyyyk", "kyyyyyykkyyyyyyk", ".kyyyyyyyyyyyok.", ".kooyyyyyyyoook.", "..kkkkkkkkkkkk..", "................"], "palette": {"k": "#1d1b2e", "h": "#f3d98b", "y": "#5cc8a0", "w": "#ffffff", "e": "#1d1b2e", "p": "#ff7a90", "o": "#3a9e7c"}}, "teen-body-happy": {"rows": ["...kk......kk...", "..khhk....khhk..", "..khhk.kk.khhk..", "..kkhhkyykhhkk..", "..kyyyyyyyyyyk..", "..kyyyyyyyyyyk..", "..kyweyyyyweyk..", "..kyeeyyyyeeyk..", "..kpyyyyyyyypk..", "..kyyykyykyyyk..", "..kyyyykkyyyyk..", "..kyyyyyyyyyyk..", "..kyyyyyyyyyok..", "..kyyyyyyyyook..", "..kooykkkkyook..", "..kkkk....kkkk.."], "palette": {"k": "#1d1b2e", "h": "#f3d98b", "y": "#5cc8a0", "w": "#ffffff", "e": "#1d1b2e", "p": "#ff7a90", "o": "#3a9e7c"}}, "adult-body-happy": {"rows": [".kkk........kkk.", "khhhk......khhhk", ".kkhhk.kk.khhkk.", "..kkhhkyykhhkk..", ".kyyyyyyyyyyyyk.", ".kyyyyyyyyyyyyk.", ".kyyweyyyyweyyk.", ".kyyeeyyyyeeyyk.", ".kyppyyyyyyppyk.", ".kyyyykyykyyyyk.", "kyyyyyykkyyyyyyk", "kyyyybbbbbbyyyyk", "kyyybbbbbbbbyyyk", "kyyybbbbbbbbyyok", ".kooykkkkkkyook.", "..kkkk....kkkk.."], "palette": {"k": "#1d1b2e", "h": "#f3d98b", "y": "#5cc8a0", "w": "#ffffff", "e": "#1d1b2e", "p": "#ff7a90", "b": "#e3f7ec", "o": "#3a9e7c"}}, "adult-body-sulky": {"rows": [".kkk............", "khhhk......kkk..", ".kkhhk.kk.khhkk.", "..kkhhkyykhhkk..", ".kyyyyyyyyyyyyk.", ".kyykkkyykkkyyk.", ".kyyyeyyyyeyyyk.", ".kyyyyyyyyyyyyk.", ".kyyyyyyyyyyyyk.", ".kyyyyyyyyyyyyk.", "kyyyyykkkkyyyyyk", "kyyyybbbbbbyyyyk", "kyyybbbbbbbbyyyk", "kyyybbbbbbbbyyok", ".kooykkkkkkyook.", "..kkkk....kkkk.."], "palette": {"k": "#1d1b2e", "h": "#c9c2a0", "y": "#a9b8a6", "e": "#1d1b2e", "b": "#c9d4c6", "o": "#869784"}}, "feaster-a": {"rows": ["................", ".kk..........kk.", "khhk...kk...khhk", ".khhkkkyykkkhhk.", ".kyyyyyyyyyyyyk.", "kyyyyyyyyyyyyyyk", "kyyyweyyyyweyyyk", "kyyyeeyyyyeeyyyk", "kyppyyyyyyyyppyk", "kyyyyykyykyyyyyk", "kyyyyyykkyyyyyyk", "kyyybbbbbbbbyyyk", "kyybbbbbbbbbbyyk", "kyybbbbbbbbbbyok", ".kooybbbbbbyook.", "..kkkkkkkkkkkk.."], "palette": {"k": "#1d1b2e", "h": "#f3d98b", "y": "#5cc8a0", "o": "#3a9e7c", "w": "#ffffff", "e": "#1d1b2e", "p": "#ff7a90", "b": "#e3f7ec"}}, "feaster-b": {"rows": ["................", "................", "..kk........kk..", ".khhk.kkkk.khhk.", ".kkhhkyyyykhhkk.", "kyyyyyyyyyyyyyyk", "kyyykkyyyykkyyyk", "kyyyweyyyyweyyyk", "kyppyyyyyyyyppyk", "kyyyyyykkyyyyyyk", "kyyybbbbbbbbyyyk", "kyybbbbbbbbbbyyk", "kybbbbbbbbbbbbyk", "kybbbbbbbbbbbbok", ".koobbbbbbbbook.", "..kkkkkkkkkkkk.."], "palette": {"k": "#1d1b2e", "h": "#f3d98b", "y": "#5cc8a0", "o": "#3a9e7c", "w": "#ffffff", "e": "#1d1b2e", "p": "#ff7a90", "b": "#e3f7ec"}}, "feaster-c": {"rows": ["................", "..kk........kk..", ".khhk......khhk.", "..khhkkkkkkhhk..", "..kyyyyyyyyyyk..", "..kyyyyyyyyyyk..", ".kyyweyyyyweyyk.", ".kyyeeyyyyeeyyk.", ".kyppyyyyyyppyk.", "kyyyyykyykyyyyyk", "kyyyyyykkyyyyyyk", "kyybbbbbbbbbbyyk", "kybbbbbbbbbbbbyk", "kybbbbbbbbbbbbok", "kyobbbbbbbbbbook", ".kkkkkkkkkkkkkk."], "palette": {"k": "#1d1b2e", "h": "#f3d98b", "y": "#5cc8a0", "o": "#3a9e7c", "w": "#ffffff", "e": "#1d1b2e", "p": "#ff7a90", "b": "#e3f7ec"}}, "wild-a": {"rows": [".kk....k.k...kk.", "khhk..kykyk.khhk", "khhk.kyyyyk.khk.", ".khhkyyyyyykhk..", ".kyyyyyyyyyyyyk.", ".kyyyyyyyyyyyyk.", ".kyyweyyyyweyyk.", ".kyyeeyyyyeeyyk.", ".kyppyyyyyyppyk.", ".kyyykwwwwkyyyk.", ".kyyyykkkkyyyyk.", "kyyybbbbbbbbyyyk", "kyyyybbbbbbyyyyk", ".kyyybbbbbbyyok.", ".kook.kkkk.kook.", ".kkk........kkk."], "palette": {"k": "#1d1b2e", "h": "#f3d98b", "y": "#5cc8a0", "o": "#3a9e7c", "w": "#ffffff", "e": "#1d1b2e", "p": "#ff7a90", "b": "#e3f7ec"}}, "wild-b": {"rows": ["kk............kk", "khk..........khk", ".khk..kkkk..khk.", "..khkkyyyykkhk..", ".kkyyyyyyyyyykk.", "kyyyyyyyyyyyyyyk", ".kyyweyyyyweyyk.", "kyyyeeyyyyeeyyyk", ".kyppyyyyyyppyk.", "kyyyyykyykyyyyyk", ".kyyyyykkyyyyyk.", "kyyyybbbbbbyyyyk", ".kyybbbbbbbbyyk.", "kyyybbbbbbbbyyok", ".kooykkkkkkyook.", ".kkk.k....k.kkk."], "palette": {"k": "#1d1b2e", "h": "#f3d98b", "y": "#5cc8a0", "o": "#3a9e7c", "w": "#ffffff", "e": "#1d1b2e", "p": "#ff7a90", "b": "#e3f7ec"}}, "wild-c": {"rows": [".kkk............", "khhhk...........", ".kkhhk.kk...kk..", "..kkhhkyykkkhhk.", ".kyyyyoyyoyyyyk.", ".kyyyyoyyoyyyyk.", ".kyyweyyyyweyyk.", ".kyyeeyyyyeeyyk.", ".kyppyyyyyyppyk.", ".kyyyykyykyyyyk.", ".kyyyyykkyyyyyk.", ".kyyybbbbbbyyyk.", ".kyybbbbbbbbyyk.", ".kyybbbbbbbbyok.", ".kooyk....kyook.", ".kkkk......kkkk."], "palette": {"k": "#1d1b2e", "h": "#f3d98b", "y": "#5cc8a0", "o": "#3a9e7c", "w": "#ffffff", "e": "#1d1b2e", "p": "#ff7a90", "b": "#e3f7ec"}}};
+}
+sh(name, s) {
+var sp = this.sprites()[name];
+if (!sp) return 'none';
+var out = [];
+var spread = s >= 3 ? 0.25 : 0;
+for (var y = 0; y < sp.rows.length; y++) {
+var row = sp.rows[y];
+for (var x = 0; x < row.length; x++) {
+var c = sp.palette[row.charAt(x)];
+if (c) out.push(((x + 1) * s) + 'px ' + ((y + 1) * s) + 'px 0 ' + spread + 'px ' + c);
+}
+}
+return out.join(', ');
+}
+segs(percent, on, off) {
+var n = Math.max(0, Math.min(10, Math.round(percent / 10)));
+var a = [];
+for (var i = 0; i < 10; i++) a.push({ c: i < n ? on : off });
+return a;
+}
+ruler(percent) {
+var p = Math.round(percent);
+return p >= 90 ? '#d93b3b' : p >= 75 ? '#f0b429' : p >= 25 ? '#2b6fd0' : '#4fa354';
+}
+rulerOnDark(percent) {
+var p = Math.round(percent);
+return p >= 90 ? '#d93b3b' : p >= 75 ? '#f0b429' : p >= 25 ? '#4aa8ff' : '#4fa354';
+}
+cookies(percent, s) {
+var n = Math.max(0, Math.min(10, Math.round(percent / 10)));
+var full = this.sh('cookie-full', s);
+var empty = this.sh('cookie-empty', s);
+var a = [];
+for (var i = 0; i < 10; i++) a.push({ s: i < n ? full : empty });
+return a;
+}
+shWith(rows, pal, s) {
+var out = [];
+var spread = s >= 3 ? 0.25 : 0;
+for (var y = 0; y < rows.length; y++) {
+for (var x = 0; x < rows[y].length; x++) {
+var c = pal[rows[y].charAt(x)];
+if (c) out.push(((x + 1) * s) + 'px ' + ((y + 1) * s) + 'px 0 ' + spread + 'px ' + c);
+}
+}
+return out.join(', ');
+}
+renderVals() {
+var F = {"jade": {"share": 40, "pastel": {"y": "#a6e3c8", "o": "#74bfa0", "b": "#f0fbf6"}, "base": {"y": "#5cc8a0", "o": "#3a9e7c", "b": "#e3f7ec"}, "vivid": {"y": "#1fd39a", "o": "#12a576", "b": "#e0fbf1"}, "sulky": {"y": "#a9b8a6", "o": "#869784", "b": "#c9d4c6"}}, "azure": {"share": 20, "pastel": {"y": "#a9d2f5", "o": "#78acd8", "b": "#f0f7fe"}, "base": {"y": "#6ab4ec", "o": "#4389c4", "b": "#e8f3fd"}, "vivid": {"y": "#2a9df4", "o": "#1f73c2", "b": "#e6f3ff"}, "sulky": {"y": "#a7b3bd", "o": "#86929c", "b": "#c9d0d6"}}, "violet": {"share": 20, "pastel": {"y": "#cdb9f2", "o": "#a38fd2", "b": "#f7f2fe"}, "base": {"y": "#a48ae6", "o": "#7d64c2", "b": "#f0ebfd"}, "vivid": {"y": "#8f63f5", "o": "#6a40d0", "b": "#efe8ff"}, "sulky": {"y": "#b2aab9", "o": "#918a98", "b": "#d2ccd6"}}, "rose": {"share": 20, "pastel": {"y": "#f6bcd2", "o": "#d892ad", "b": "#fff2f7", "p": "#e0507a"}, "base": {"y": "#ee93b5", "o": "#c96d91", "b": "#ffeef5", "p": "#d93f6b"}, "vivid": {"y": "#f2589a", "o": "#c63a73", "b": "#ffe8f1", "p": "#ffb3c6"}, "sulky": {"y": "#bdaab2", "o": "#9a8a91", "b": "#dacdd2"}}};
+var cols = [["baby", "Baby", "baby-body-happy", "base"], ["child", "Child", "child-body-happy", "base"], ["teen", "Teen", "teen-body-happy", "base"], ["steady", "Steady adult", "adult-body-happy", "base"], ["feaster", "Feaster", null, "pastel"], ["wild", "Wild", null, "vivid"], ["sulky", "Sulky adult", "adult-body-sulky", "sulky"]];
+var feaster = 'feaster-' + (this.props.feasterShape ?? 'a');
+var wild = 'wild-' + (this.props.wildShape ?? 'a');
+var all = this.sprites();
+var self = this;
+var families = Object.keys(F).map(function (name) {
+var fam = F[name];
+var cells = cols.map(function (col) {
+var spriteName = col[0] === 'feaster' ? feaster : col[0] === 'wild' ? wild : col[2];
+var sp = all[spriteName] || all['adult-body-happy'];
+var pal = {};
+for (var k in sp.palette) pal[k] = sp.palette[k];
+var tone = fam[col[3]];
+pal.y = tone.y; pal.o = tone.o;
+if (pal.b) pal.b = tone.b;
+if (col[0] === 'feaster' || col[0] === 'wild') pal.b = tone.b;
+if (tone.p && pal.p) pal.p = tone.p;
+return { label: name + ' ' + col[1].toLowerCase(), big: self.shWith(sp.rows, pal, 5), small: self.shWith(sp.rows, pal, 1) };
+});
+return { name: name.charAt(0).toUpperCase() + name.slice(1), share: fam.share, cells: cells,
+swatchPastel: fam.pastel.y, swatchBase: fam.base.y, swatchVivid: fam.vivid.y };
+});
+return { families: families };
+}
+}
+</script>
+</body>
+</html>
