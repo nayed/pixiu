@@ -9,7 +9,7 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { agoText, timeLeftText } from "@/lib/format";
 import { RULES, type Settings } from "@/lib/pet/config";
-import { colorWords, describeAdult, stageName, withArticle } from "@/lib/pet/describe";
+import { colorWords, describePet } from "@/lib/pet/describe";
 import type { Look, Variant } from "@/lib/pet/form";
 import { growthOf, xpToGrow } from "@/lib/pet/growth";
 import type { PetState } from "@/lib/pet/state";
@@ -428,7 +428,11 @@ function Hatching(props: PetPopupProps & { stage: Stage; look: Look; frame: Hatc
     const body = bodySprite(stage, "happy", look);
     actor = (
       <div class="px-actor px-bob" style={stand(96, actorTop(stage))}>
-        <Sprite sprite={body} scale={UNIT} label="Your pet, waiting for a name" />
+        <Sprite
+          sprite={body}
+          scale={UNIT}
+          label={`${describePet("Your pet", stage, look)}, waiting for a name`}
+        />
         <Blink row={blinkRow(stage, look)} on={body} />
       </div>
     );
@@ -509,21 +513,6 @@ function Hatching(props: PetPopupProps & { stage: Stage; look: Look; frame: Hatc
 }
 
 // The pet
-
-/** The pet for screen readers: what it is and what it looks like, its color and shape included. */
-function petLabel(name: string, stage: Stage, look: Look): string {
-  const color = colorWords(stage, look);
-  switch (stage) {
-    case "baby":
-      return `${name} as a baby, a small ${color} pet wearing a piece of eggshell`;
-    case "child":
-      return `${name}, a ${color} pixel-art pet with two small horns`;
-    case "teen":
-      return `${name} as a teen, a taller ${color} pet with long horns and a tuft of hair`;
-    case "adult":
-      return `${name} as ${withArticle(stageName(stage, look))}, ${describeAdult(look)}`;
-  }
-}
 
 /** Where the "z Z" of a napping pet sits, by stage. */
 const NAP_SPOT: Record<Stage, { left: number; top: number }> = {
@@ -629,7 +618,7 @@ function Pet(props: {
           <Sprite
             sprite={body}
             scale={UNIT}
-            label={`${petLabel(name, stage, look)}, ${mood}${celebrating ? ", celebrating its birthday" : ""}`}
+            label={`${describePet(name, stage, look)}, ${mood}${celebrating ? ", celebrating its birthday" : ""}`}
           />
           {blinks && <Blink row={blinkRow(stage, look)} on={body} />}
         </div>

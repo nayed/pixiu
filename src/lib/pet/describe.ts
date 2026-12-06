@@ -64,6 +64,24 @@ export function describeAdult(look: Look): string {
   return ADULT_SHAPES[`${variant}-${shape}`](colorWords("adult", look));
 }
 
+/**
+ * The pet for screen readers: who it is and what it looks like, its color and shape included.
+ * The popup and the overlay both label the pet with it.
+ */
+export function describePet(name: string, stage: Stage, look: Look): string {
+  const color = colorWords(stage, look);
+  switch (stage) {
+    case "baby":
+      return `${name} as a baby, a small ${color} pet wearing a piece of eggshell`;
+    case "child":
+      return `${name}, a ${color} pixel-art pet with two small horns`;
+    case "teen":
+      return `${name} as a teen, a taller ${color} pet with long horns and a tuft of hair`;
+    case "adult":
+      return `${name} as ${withArticle(stageName(stage, look))}, ${describeAdult(look)}`;
+  }
+}
+
 export function describeEvent(event: PetEvent): string {
   switch (event.type) {
     case "ate":

@@ -3,6 +3,7 @@ import {
   colorWords,
   describeAdult,
   describeEvent,
+  describePet,
   describeView,
   stageName,
   withArticle,
@@ -63,6 +64,21 @@ describe("describeAdult", () => {
     );
     expect(describeAdult(wild)).toBe(
       "a bright azure blue pet with one horn snapped off, two stripes on its brow and a wide stance",
+    );
+  });
+});
+
+describe("describePet", () => {
+  it("names the color at every stage, and the shape of the adult", () => {
+    const rose = look(STEADY_A, "rose");
+    expect(describePet("Your pet", "baby", rose)).toBe(
+      "Your pet as a baby, a small rose pink pet wearing a piece of eggshell",
+    );
+    expect(describePet("Mochi", "child", rose)).toBe(
+      "Mochi, a rose pink pixel-art pet with two small horns",
+    );
+    expect(describePet("Mochi", "adult", feaster)).toBe(
+      "Mochi as a feaster, a very round pale rose pink pet with heavy-lidded eyes and tiny horns",
     );
   });
 });

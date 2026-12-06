@@ -9,6 +9,7 @@ import "./overlay.css";
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { RULES, type Settings } from "@/lib/pet/config";
+import { describePet } from "@/lib/pet/describe";
 import { growthOf } from "@/lib/pet/growth";
 import type { PetState } from "@/lib/pet/state";
 import { type PetView, type Stage, stomachWindow, viewPet } from "@/lib/pet/view";
@@ -133,7 +134,9 @@ function windowLabel(view: PetView): string {
   if (view.kind === "egg") return "Your egg";
   const name = view.name ?? "Your pet";
   if (view.kind === "ran-away") return `${name} ran away`;
-  return view.unreachable ? `${name}, out of touch with Claude` : `${name}, ${view.mood}`;
+  // Gray has no color to name, as in the popup.
+  if (view.unreachable) return `${name}, out of touch with Claude`;
+  return `${describePet(name, view.stage, view.look)}, ${view.mood}`;
 }
 
 // The window
