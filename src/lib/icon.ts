@@ -5,7 +5,14 @@ import { describeView } from "./pet/describe";
 import type { PetState } from "./pet/state";
 import { type PetView, stomachWindow } from "./pet/view";
 import { type RulerLevel, rulerLevel } from "./ruler";
-import { eggSprite, faceSprite, lostFaceSprite, type Sprite, sprite } from "./sprites/sprites";
+import {
+  eggSprite,
+  faceSprite,
+  hatchedSprite,
+  lostFaceSprite,
+  type Sprite,
+  sprite,
+} from "./sprites/sprites";
 
 /** Orange asks for attention, gray means "can't reach Claude", and a number takes the ruler's color. */
 export type BadgeTone = "attention" | "lost" | RulerLevel;
@@ -62,16 +69,16 @@ export function toolbarIcon(view: PetView, pet: PetState, now: Date): ToolbarIco
     return view.unreachable ? icon(note, "?", "lost") : icon(note);
   }
 
-  if (view.unreachable) return icon(lostFaceSprite(view.stage), "?", "lost");
+  if (view.unreachable) return icon(lostFaceSprite(view.stage, view.look), "?", "lost");
 
   // Hatched but not named yet: the badge stays until the user names it.
   if (view.name === null) {
     const waiting =
-      view.stage === "baby" ? sprite("hatch-hatched") : faceSprite(view.stage, "happy");
+      view.stage === "baby" ? hatchedSprite(view.look) : faceSprite(view.stage, "happy", view.look);
     return icon(waiting, "!");
   }
 
-  const face = faceSprite(view.stage, view.mood);
+  const face = faceSprite(view.stage, view.mood, view.look);
   if (view.mood === "hungry") return icon(face, "!");
   if (view.mood === "stuffed") return icon(face, "zz");
   const stomach = stomachWindow(pet.reading, now);

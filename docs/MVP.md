@@ -17,7 +17,7 @@ Agreed with Nayed after the data test. All of it is built, and it was released o
 ## Deliberately later
 
 - **The on-page overlay.** It is fully designed, and Nayed wants it. It waits because it is the only piece that depends on a page the extension does not control. It is the first thing to add after version one. **Built** right after version one, and part of 0.1.0.
-- Adult variants that depend on care.
+- Adult variants that depend on care. **Built** after 0.5.0, with color families; the release waits for the thresholds (ADULT-VARIANTS.md).
 - Retirement, the album, and inherited traits.
 - Generations and lifetime milestones.
 - Showing what the pet ate, from the per-product breakdown.

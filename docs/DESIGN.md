@@ -23,11 +23,11 @@ Color pixel art on dark navy panels. Hard edges, no rounded corners, no gradient
 | Toolbar badge | Number: white `#ffffff` text on the ruler's levels, in shades dark enough for it: green `#3a8540`, blue `#2b6fd0`, amber `#a86200` in place of yellow, red `#d93b3b`. `!` and `zz`: text `#1d1b2e` on orange `#ff9a3c`; `?`: the same text on gray `#c2c4cf` |
 | Scene sky | `#bfe8f2` |
 | Scene grass, grass edge | `#7cc96b`, `#4fa354` |
-| Pet body, body shade | `#5cc8a0`, `#3a9e7c` |
+| Pet body, body shade | `#5cc8a0`, `#3a9e7c`: jade, the drawings' own colors. Other families and tones are in COLOR-FAMILIES.md |
 | Pet belly and chest | `#e3f7ec` |
 | Horns | `#f3d98b` |
 | Cheeks | `#ff7a90` |
-| Sulky body, shade, horns | `#a9b8a6`, `#869784`, `#c9c2a0` |
+| Sulky body, shade, horns | `#a9b8a6`, `#869784`, `#c9c2a0`: jade's sulky tone. Each family has its own |
 | Can't-reach body, shade | `#c2c4cf`, `#9a9dab` |
 | Can't-reach sky, ground, ground edge | `#d5d9e0`, `#a9b0a6`, `#8b9388` |
 | Eggshell, shell shade | `#fff6dc`, `#e6d3a3` |
@@ -47,6 +47,7 @@ Every drawing sits on a 16 x 16 grid, except the cookie (8 x 8) and the sparkle 
 
 - `assets/sprites.json` holds each sprite as rows of characters plus a palette. `.` is transparent.
 - `assets/sprites/*.png` holds the same sprites at 1x with transparency. Scale them with nearest-neighbor only (`image-rendering: pixelated` in CSS).
+- The baby's blue tears have their own palette letter, `t`. They used `b`, the belly's letter, until color families, which replace `y`, `o`, `b` and `p` (COLOR-FAMILIES.md) and would have turned the tears into the belly color.
 
 | Use | Scale | Size |
 |---|---|---|
@@ -64,19 +65,22 @@ Every drawing sits on a 16 x 16 grid, except the cookie (8 x 8) and the sparkle 
 | `egg-new`, `egg-warming`, `egg-hatching` | The egg with no cracks, one crack, cracked across. Also the toolbar icon before hatching. |
 | `hatch-peeking`, `hatch-hatched` | The hatch frames. The first frame of the hatch is `egg-hatching`. |
 | `baby-body-*`, `baby-face-*` | happy, hungry, stuffed, eating (body only), lost (face only) |
-| `child-*`, `teen-*`, `adult-*` | happy, hungry, stuffed, sulky, eating (body only), lost |
+| `child-*`, `teen-*`, `adult-*` | happy, hungry, stuffed, sulky, eating (body only), lost. `adult-*` is Steady A, today's adult |
+| `adult-{variant}-{shape}-*` | The other eight adult shapes, with the same moods, for example `adult-wild-c-face-lost`. See ADULT-VARIANTS.md |
 | `note-ran-away` | The note left behind. Replaces the pet and the icon when it has run away. |
 | `cookie-full`, `cookie-empty` | Food meter pieces. `cookie-full` is also the cookie being eaten. |
 | `sparkle-white`, `sparkle-gold` | Hatching sparkles. |
 
-Only `child-body-lost` exists as a gray body. The other stages need a gray body made by swapping the palette (body, shade, and horn colors from the table above, cheeks removed, neutral mouth).
+Only `child-body-lost` exists as a gray body. The other stages need a gray body made by swapping the palette (body, shade, and horn colors from the table above, cheeks removed, neutral mouth). Wild A's happy body grins with its teeth, so its gray body starts from a closed smile.
+
+Every sprite of the pet is drawn in jade. The pet's color family replaces the body, shade, belly and, for rose, cheek colors when it is drawn, in the tone its stage, variant and mood call for (COLOR-FAMILIES.md).
 
 ### How the stages differ
 
 - **Baby:** small and round, no horns, wearing the top of its eggshell as a hat.
 - **Child:** wider, with two short stubby horns.
 - **Teen:** taller and narrower, on two legs, longer horns, a tuft of hair.
-- **Adult:** the broadest form, large horns that sweep outward, a pale chest patch.
+- **Adult:** the broadest form, large horns that sweep outward, a pale chest patch. That is Steady A; the other eight shapes are in ADULT-VARIANTS.md.
 
 ### How the moods differ
 
@@ -103,7 +107,7 @@ All motion moves in whole grid units with hard steps. Nothing eases. Everything 
 | Sparkles | Each twinkles between full and faint | 0.7 to 1.3 s, staggered |
 | Birthday | Sparkles around the pet. A happy pet hops instead of bobbing; other moods bob up instead of down, to keep clear of the banner | For 24 hours after a birthday |
 
-Blink positions (0-indexed, columns 4, 5, 10, 11): row 9 for the baby, row 7 for the child and the hatched frame, row 6 for the teen and adult. The gray "can't reach" pet does not move.
+Blink positions (0-indexed, columns 4, 5, 10, 11): row 9 for the baby, row 7 for the child and the hatched frame, row 6 for the teen and adult, but row 7 for Feaster B, behind its heavy lids. The blink takes the body color of the drawing it covers, so it matches the pet's family and tone. The gray "can't reach" pet does not move.
 
 The cookie sits directly in front of the mouth, overlapping the cheek. An earlier version placed it beside the pet and it read as vanishing, not being eaten.
 
@@ -120,7 +124,7 @@ See `artboards/*-popup.png`. Top to bottom:
 5. "This week" with the time until the weekly reset, for example "resets in 5 h 21 min".
 6. A switch to show or hide the pet on the Claude page.
 
-Variants: the first run (the egg and an "Open Claude" button, before the account is found), the egg (warmth thermometer in place of the ruler, a line saying what it measures, and the session and weekly usage as two rows with ten-segment bars: food orange for the session, the ruler colors for the week, once Pixiu has read usage at least once; no cookies; with no session limit, only the week's row), hatching (name field and a "Say hello" button), ran away (the note left on the grass), a birthday (for 24 hours: "Happy birthday!" or the new stage written on the grass, sparkles, and a hop; see `artboards/birthday-popup.png` and `artboards/grew-up-popup.png`), and can't reach Claude (gray scene, a reason, and an "Open Claude" button when signed out). Settings hold renaming, sleeping hours, links to the backup page and (in debug builds) the debug page, and the version at the bottom right.
+Variants: the first run (the egg and an "Open Claude" button, before the account is found), the egg (warmth thermometer in place of the ruler, a line saying what it measures, and the session and weekly usage as two rows with ten-segment bars: food orange for the session, the ruler colors for the week, once Pixiu has read usage at least once; no cookies; with no session limit, only the week's row), hatching (name field and a "Say hello" button), ran away (the note left on the grass), a birthday (for 24 hours: "Happy birthday!" or the new stage written on the grass, sparkles, and a hop; the adult also says which variant it became; see `artboards/birthday-popup.png`, `artboards/grew-up-popup.png` and `artboards/grew-up-feaster-popup.png`), and can't reach Claude (gray scene, a reason, and an "Open Claude" button when signed out). Settings hold renaming, sleeping hours, links to the backup page and (in debug builds) the debug page, and the version at the bottom right.
 
 Keep the text short. An earlier version had a status sentence that repeated what the face already showed, and it was removed.
 

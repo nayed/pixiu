@@ -5,11 +5,13 @@
 import { useEffect, useState } from "preact/hooks";
 import { browser } from "wxt/browser";
 import { toolbarIcon } from "@/lib/icon";
-import { DEFAULT_SETTINGS, WEEK_MS } from "@/lib/pet/config";
+import { DEFAULT_SETTINGS, RULES, WEEK_MS } from "@/lib/pet/config";
 import { describeEvent, describeView } from "@/lib/pet/describe";
 import { namePet } from "@/lib/pet/engine";
-import { growthOf } from "@/lib/pet/growth";
-import { describeHabits } from "@/lib/pet/habits";
+import { FAMILIES, type Family, SHAPES, type Shape, VARIANTS, type Variant } from "@/lib/pet/form";
+import { growthOf, xpToGrow } from "@/lib/pet/growth";
+import { describeHabits, pickVariant } from "@/lib/pet/habits";
+import type { PetState } from "@/lib/pet/state";
 import { hungerMs, viewPet } from "@/lib/pet/view";
 import {
   createSimulation,
@@ -28,6 +30,7 @@ import { BackupSection } from "@/ui/Backup";
 import { Overlay } from "@/ui/Overlay";
 import { PetPopup } from "@/ui/PetPopup";
 import { version } from "../../../package.json";
+import { Drawings } from "./Drawings";
 import { IconPreview } from "./IconPreview";
 import { RealHabits } from "./RealHabits";
 
@@ -52,6 +55,39 @@ function start(): Simulation {
   return poll(createSimulation(now, new Date(now.getTime() + 3 * DAY)), settings);
 }
 
+/** What the debug page forces on the pretend pet's look. Null keeps what it rolled or was picked. */
+type Forced = { family: Family | null; variant: Variant | null; shape: Shape | null };
+const NOTHING_FORCED: Forced = { family: null, variant: null, shape: null };
+
+/**
+ * The pet as the previews draw it, with the forced look. Only the drawing changes: the pretend
+ * pet itself keeps what it rolled, as the raw state shows.
+ */
+function withLook(pet: PetState, forced: Forced): PetState {
+  const family = forced.family ?? pet.family;
+  if (forced.variant === null && forced.shape === null) return { ...pet, family };
+  const variant = forced.variant ?? pet.adult?.variant ?? "steady";
+  const shape = forced.shape ?? pet.adult?.shape ?? "a";
+  return { ...pet, family, adult: { variant, shape } };
+}
+
+/** A look in words: "rose, feaster B". */
+function lookWords(pet: PetState): string {
+  const family = pet.family ?? "no color before hatching";
+  return pet.adult ? `${family}, ${pet.adult.variant} ${pet.adult.shape.toUpperCase()}` : family;
+}
+
+/**
+ * The look the previews draw, then what the pet rolled if forcing changed it, then the variant
+ * its habits would pick if it hasn't grown up yet.
+ */
+function describeLook(drawn: PetState, rolled: PetState): string {
+  const shown = lookWords(drawn);
+  const forced = shown === lookWords(rolled) ? "" : ` (forced; rolled ${lookWords(rolled)})`;
+  const grows = rolled.adult ? "" : `. Would grow into: ${pickVariant(rolled.habits)}`;
+  return `${shown}${forced}${grows}`;
+}
+
 function when(time: number | string | null): string {
   if (time === null) return "none";
   return new Date(time).toLocaleString(undefined, {
@@ -68,7 +104,9 @@ export function App() {
   const [name, setName] = useState("");
   const [sleepHours, setSleepHours] = useState(settings);
   const [overlayShown, setOverlayShown] = useState(true);
-  const { fake, pet } = sim;
+  const [forced, setForced] = useState(NOTHING_FORCED);
+  const { fake, pet: rolled } = sim;
+  const pet = withLook(rolled, forced);
   // The pretend clock also ticks in real time, so countdowns and the end of a meal show up.
   const [ticked, setTicked] = useState(0);
   useEffect(() => {
@@ -90,7 +128,7 @@ export function App() {
           pet={pet}
           now={shownNow}
           settings={sleepHours}
-          onName={(newName) => setSim({ ...sim, pet: namePet(pet, newName) })}
+          onName={(newName) => setSim({ ...sim, pet: namePet(rolled, newName) })}
           onSaveSettings={setSleepHours}
           version={version}
           overlayShown={overlayShown}
@@ -107,7 +145,7 @@ export function App() {
               pet={pet}
               now={shownNow}
               settings={sleepHours}
-              onName={(newName) => setSim({ ...sim, pet: namePet(pet, newName) })}
+              onName={(newName) => setSim({ ...sim, pet: namePet(rolled, newName) })}
               onHide={() => setOverlayShown(false)}
               open
             />
@@ -160,8 +198,10 @@ export function App() {
             <dd>{pet.hatchedAt === null ? "not hatched" : `${hungryHours} h`}</dd>
             <dt>Peak this week</dt>
             <dd>{pet.weekPeak}%</dd>
-            <dt>Habits, ages 1 to 11</dt>
+            <dt>Habits, ages 1 to {RULES.adultAge - 1}</dt>
             <dd>{describeHabits(pet.habits)}</dd>
+            <dt>Look</dt>
+            <dd>{describeLook(pet, rolled)}</dd>
             <dt>Peaks of past weeks</dt>
             <dd>
               {pet.weeks.length > 0 ? pet.weeks.map((peak) => `${peak}%`).join(", ") : "none"}
@@ -272,7 +312,7 @@ export function App() {
               class="row"
               onSubmit={(event) => {
                 event.preventDefault();
-                setSim({ ...sim, pet: namePet(pet, name) });
+                setSim({ ...sim, pet: namePet(rolled, name) });
               }}
             >
               <label>
@@ -287,6 +327,88 @@ export function App() {
             </button>
           </div>
         </section>
+
+        <section>
+          <h2>Look</h2>
+          <div class="row">
+            <label>
+              Family{" "}
+              <select
+                value={forced.family ?? ""}
+                onChange={(event) => {
+                  const value = event.currentTarget.value;
+                  setForced({ ...forced, family: value === "" ? null : (value as Family) });
+                }}
+              >
+                <option value="">as rolled</option>
+                {FAMILIES.map((family) => (
+                  <option value={family} key={family}>
+                    {family}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Variant{" "}
+              <select
+                value={forced.variant ?? ""}
+                onChange={(event) => {
+                  const value = event.currentTarget.value;
+                  setForced({ ...forced, variant: value === "" ? null : (value as Variant) });
+                }}
+              >
+                <option value="">as picked</option>
+                {VARIANTS.map((variant) => (
+                  <option value={variant} key={variant}>
+                    {variant}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Shape{" "}
+              <select
+                value={forced.shape ?? ""}
+                onChange={(event) => {
+                  const value = event.currentTarget.value;
+                  setForced({ ...forced, shape: value === "" ? null : (value as Shape) });
+                }}
+              >
+                <option value="">as rolled</option>
+                {SHAPES.map((shape) => (
+                  <option value={shape} key={shape}>
+                    {shape.toUpperCase()}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="button"
+              class="button"
+              // A failed read changes nothing, so it can't be the birthday.
+              disabled={
+                rolled.hatchedAt === null || rolled.age >= RULES.adultAge || fake.failure !== null
+              }
+              onClick={() => {
+                // Just short of the adult age, with the XP for it, so the next read is the
+                // birthday where the habits pick the variant and a roll the shape.
+                const age = RULES.adultAge - 1;
+                const teen = { ...rolled, age, xp: xpToGrow(age) };
+                setSim(poll({ ...sim, pet: teen }, settings));
+              }}
+            >
+              Grow up to {RULES.adultAge}
+            </button>
+          </div>
+          <p class="detail">
+            Forcing changes how the pretend pet is drawn, not what it rolled. The variant and shape
+            show once it is an adult. "Grow up to {RULES.adultAge}" gives it the XP for that
+            birthday, where its habits pick the variant and a roll the shape; a name shows the
+            banner. It needs the reads to work.
+          </p>
+        </section>
+
+        <Drawings family={pet.family ?? "jade"} />
 
         <section>
           <h2>What happened, newest first</h2>
@@ -305,7 +427,7 @@ export function App() {
 
         <details>
           <summary>Raw state</summary>
-          <pre>{JSON.stringify(pet, null, 2)}</pre>
+          <pre>{JSON.stringify(rolled, null, 2)}</pre>
         </details>
       </div>
     </main>

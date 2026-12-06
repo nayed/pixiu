@@ -20,7 +20,12 @@ const HOUR = 60 * MINUTE;
 const WEEK = 7 * 24 * HOUR;
 const START = new Date("2026-11-16T12:00:00Z");
 
-const install = () => poll(createSimulation(START, new Date("2026-11-19T04:00:00Z")), S);
+/** A new install. Its dice roll 0, so it hatches jade, the color the drawings are in. */
+const install = () =>
+  poll(
+    createSimulation(START, new Date("2026-11-19T04:00:00Z"), () => 0),
+    S,
+  );
 const named = (sim: Simulation): Simulation => ({ ...sim, pet: namePet(sim.pet, "Mochi") });
 /** The same pet, aged to 1. These tests are about the icon, not about earning the XP. */
 const asChild = (sim: Simulation): Simulation => ({ ...sim, pet: { ...sim.pet, age: 1 } });

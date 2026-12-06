@@ -1,6 +1,8 @@
-// The habit counts in words, for the debug page. The thresholds that turn them into an adult
-// variant are not set yet; these numbers are what will set them (docs/ADULT-VARIANTS.md).
+// The habit counts, in words for the debug page, and the adult variant they pick
+// (docs/ADULT-VARIANTS.md). The thresholds in RULES are placeholders until real counts set them.
 
+import { RULES } from "./config";
+import type { Variant } from "./form";
 import type { Habits } from "./state";
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
@@ -20,4 +22,19 @@ export function describeHabits(habits: HabitCounts): string {
   const spells = perWeek(hungrySpells, weeksSeen);
   if (naps === null || spells === null) return counts;
   return `${counts}: ${naps} and ${spells} a week`;
+}
+
+/**
+ * The adult a pet grows into, from its child and teen years. A variant qualifies when its rate
+ * per week seen reaches its threshold. If both do, the one furthest above its threshold, as a
+ * ratio, wins, and the feaster on a tie. If neither does, or too few weeks were seen, the pet is
+ * steady.
+ */
+export function pickVariant(habits: HabitCounts): Variant {
+  const { stuffedNaps, hungrySpells, weeksSeen } = habits;
+  if (weeksSeen < RULES.variantMinWeeks) return "steady";
+  const feaster = stuffedNaps / weeksSeen / RULES.feasterNapsPerWeek;
+  const wild = hungrySpells / weeksSeen / RULES.wildSpellsPerWeek;
+  if (feaster < 1 && wild < 1) return "steady";
+  return feaster >= wild ? "feaster" : "wild";
 }

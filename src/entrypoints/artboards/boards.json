@@ -20,6 +20,7 @@
   { "name": "adult-on-page-overlay", "kind": "on-page-overlay" },
   { "name": "birthday-popup", "kind": "popup" },
   { "name": "grew-up-popup", "kind": "popup" },
+  { "name": "grew-up-feaster-popup", "kind": "popup" },
   { "name": "birthday-on-page-overlay", "kind": "on-page-overlay" },
   { "name": "ran-away-popup", "kind": "popup" },
   { "name": "cant-reach-claude-popup", "kind": "popup" },

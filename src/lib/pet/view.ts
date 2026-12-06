@@ -4,6 +4,7 @@
 import type { UsageFailureReason, UsageReading, UsageWindow } from "../usage/snapshot";
 import { awakeMs } from "./awake";
 import { RULES, type Settings } from "./config";
+import { type Look, lookOf } from "./form";
 import type { PetState } from "./state";
 
 export type Stage = "baby" | "child" | "teen" | "adult";
@@ -22,8 +23,10 @@ export type PetView = (
       age: number;
       name: string | null;
       celebrating: Celebration | null;
+      /** Its color family and adult form, which every drawing of it follows. */
+      look: Look;
     }
-  | { kind: "ran-away"; stage: Stage; age: number; name: string | null }
+  | { kind: "ran-away"; stage: Stage; age: number; name: string | null; look: Look }
 ) & {
   /** Set while usage can't be read. The surfaces show the gray "can't reach Claude" pet. */
   unreachable: UsageFailureReason | null;
@@ -127,8 +130,9 @@ export function viewPet(state: PetState, now: Date, settings: Settings): PetView
   }
   const { age, name } = state;
   const stage = stageFor(age);
-  if (state.ranAway) return { kind: "ran-away", stage, age, name, unreachable };
+  const look = lookOf(state);
+  if (state.ranAway) return { kind: "ran-away", stage, age, name, unreachable, look };
   const mood = moodFor(state, stage, now, settings);
   const celebrating = celebrationOf(state, now);
-  return { kind: "pet", stage, mood, age, name, unreachable, celebrating };
+  return { kind: "pet", stage, mood, age, name, unreachable, celebrating, look };
 }

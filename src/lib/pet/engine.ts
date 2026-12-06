@@ -4,14 +4,17 @@
 import type { UsageReading, UsageSnapshot, UsageWindow } from "../usage/snapshot";
 import { awakeMs } from "./awake";
 import { RULES, type Settings, WEEK_MS } from "./config";
+import { type AdultForm, type Dice, type Family, rollFamily, rollShape } from "./form";
 import { grow } from "./growth";
+import { pickVariant } from "./habits";
 import type { Habits, PetState } from "./state";
 
 export type PetEvent =
   /** `of: "week"` when the account has no session limit, so the points are weekly ones. */
   | { type: "ate"; at: string; points: number; of?: "week" }
-  | { type: "hatched"; at: string }
-  | { type: "birthday"; at: string; age: number }
+  | { type: "hatched"; at: string; family: Family }
+  /** `adult` on the birthday that makes the pet an adult: the form it grew into. */
+  | { type: "birthday"; at: string; age: number; adult?: AdultForm }
   | { type: "ran-away"; at: string }
   | { type: "came-back"; at: string };
 
@@ -118,7 +121,16 @@ function countHungerSpell(state: PetState, hungerBefore: number): void {
   }
 }
 
-export function step(previous: PetState, snapshot: UsageSnapshot, settings: Settings): StepResult {
+/**
+ * One read. `dice` rolls the color family at hatching and the adult's shape; tests and the debug
+ * page can pass their own.
+ */
+export function step(
+  previous: PetState,
+  snapshot: UsageSnapshot,
+  settings: Settings,
+  dice: Dice = Math.random,
+): StepResult {
   // While the pet can't see, nothing moves. Time for hunger and neglect is paused.
   if (!snapshot.ok) {
     const state: PetState = { ...previous, blind: snapshot.reason };
@@ -216,7 +228,9 @@ export function step(previous: PetState, snapshot: UsageSnapshot, settings: Sett
         state.warmth = Math.min(RULES.hatchWarmth, state.warmth + warmth);
         if (state.warmth >= RULES.hatchWarmth) {
           state.hatchedAt = at;
-          events.push({ type: "hatched", at });
+          // The color is revealed now and kept for life.
+          state.family = rollFamily(dice);
+          events.push({ type: "hatched", at, family: state.family });
         }
       } else {
         // XP starts once the egg has hatched. The meal that hatches it only warms it.
@@ -229,10 +243,18 @@ export function step(previous: PetState, snapshot: UsageSnapshot, settings: Sett
   if (state.hatchedAt !== null) {
     const grown = grow(state.age, state.xp);
     if (grown.age > state.age) {
+      const growsUp = state.age < RULES.adultAge && grown.age >= RULES.adultAge;
       state.lastBirthday = { at, age: grown.age, fromAge: state.age };
       state.age = grown.age;
       state.xp = grown.xp;
-      events.push({ type: "birthday", at, age: state.age });
+      // The adult is picked once, on the birthday that makes it one, even when a read jumps
+      // past age 12. Habits pick the variant, and a roll the shape.
+      if (growsUp && state.adult === null) {
+        state.adult = { variant: pickVariant(state.habits), shape: rollShape(dice) };
+        events.push({ type: "birthday", at, age: state.age, adult: state.adult });
+      } else {
+        events.push({ type: "birthday", at, age: state.age });
+      }
     }
   }
 

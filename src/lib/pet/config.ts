@@ -55,6 +55,16 @@ export const RULES = {
   teenAge: 7,
   adultAge: 12,
 
+  /**
+   * Stuffed naps and hungry spells per completed week seen, from the child and teen years, at
+   * or above which a pet grows into a feaster or a wild adult (ADULT-VARIANTS.md). Open: these
+   * are placeholders until a few weeks of real counts set them.
+   */
+  feasterNapsPerWeek: 3,
+  wildSpellsPerWeek: 5,
+  /** With fewer completed weeks seen than this, there is too little to judge: the pet is steady. */
+  variantMinWeeks: 2,
+
   maxNameLength: 12,
 } as const;
 

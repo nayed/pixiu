@@ -12,7 +12,6 @@
   --food-text: #ffb366;
   --growth: #2b6fd0;
   --warmth: #e8590c;
-  --body: #5cc8a0;
   /* The weekly ruler, by how much of the week is used. */
   --ruler-green: #4fa354;
   --ruler-blue: var(--growth);
@@ -159,7 +158,6 @@
   position: absolute;
   width: 16px;
   height: 8px;
-  background: var(--body);
   opacity: 0;
 }
 

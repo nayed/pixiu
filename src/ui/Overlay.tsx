@@ -9,15 +9,18 @@ import "./overlay.css";
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { RULES, type Settings } from "@/lib/pet/config";
+import { describePet } from "@/lib/pet/describe";
 import { growthOf } from "@/lib/pet/growth";
 import type { PetState } from "@/lib/pet/state";
 import { type PetView, type Stage, stomachWindow, viewPet } from "@/lib/pet/view";
 import {
-  BLINK_ROW,
+  blinkRow,
   bodySprite,
   eggSprite,
   HATCHED_BLINK_ROW,
+  hatchedSprite,
   lostBodySprite,
+  type Sprite as SpriteData,
   sprite,
 } from "@/lib/sprites/sprites";
 import type { UsageFailureReason } from "@/lib/usage/snapshot";
@@ -131,7 +134,9 @@ function windowLabel(view: PetView): string {
   if (view.kind === "egg") return "Your egg";
   const name = view.name ?? "Your pet";
   if (view.kind === "ran-away") return `${name} ran away`;
-  return view.unreachable ? `${name}, out of touch with Claude` : `${name}, ${view.mood}`;
+  // Gray has no color to name, as in the popup.
+  if (view.unreachable) return `${name}, out of touch with Claude`;
+  return `${describePet(name, view.stage, view.look)}, ${view.mood}`;
 }
 
 // The window
@@ -182,7 +187,9 @@ function Sparkles({ spots }: { spots: SparkleSpot[] }) {
   );
 }
 
-function Blink({ row }: { row: number }) {
+/** The popup's blink, at the overlay's scale: the body color of the drawing it blinks on. */
+function Blink({ row, on }: { row: number; on: SpriteData }) {
+  const background = on.palette.y;
   return (
     <>
       {[4, 10].map((column) => (
@@ -190,7 +197,7 @@ function Blink({ row }: { row: number }) {
           key={column}
           class="ov-blink"
           aria-hidden="true"
-          style={place(column * UNIT, row * UNIT)}
+          style={{ ...place(column * UNIT, row * UNIT), background }}
         />
       ))}
     </>
@@ -223,13 +230,13 @@ function Actor({ view, pet }: { view: PetView; pet: PetState }) {
     );
   }
 
-  const { stage, mood } = view;
+  const { stage, mood, look } = view;
   if (view.unreachable) {
     // The gray pet stands still.
     return (
       <>
         <div class="ov-actor" style={place(40, actorTop(stage))}>
-          <Sprite sprite={lostBodySprite(stage)} scale={UNIT} />
+          <Sprite sprite={lostBodySprite(stage, look)} scale={UNIT} />
         </div>
         <Mark>?</Mark>
       </>
@@ -237,12 +244,13 @@ function Actor({ view, pet }: { view: PetView; pet: PetState }) {
   }
 
   if (view.name === null && stage === "baby") {
+    const hatched = hatchedSprite(look);
     return (
       <>
         <Sparkles spots={HATCH_SPARKLES} />
         <div class="ov-actor ov-hop" style={place(24, 6)}>
-          <Sprite sprite={sprite("hatch-hatched")} scale={UNIT} />
-          <Blink row={HATCHED_BLINK_ROW} />
+          <Sprite sprite={hatched} scale={UNIT} />
+          <Blink row={HATCHED_BLINK_ROW} on={hatched} />
         </div>
       </>
     );
@@ -250,6 +258,7 @@ function Actor({ view, pet }: { view: PetView; pet: PetState }) {
 
   const motion = mood === "stuffed" ? "ov-napping" : mood === "eating" ? "ov-eating" : "";
   const blinks = mood === "happy" || mood === "hungry" || mood === "eating";
+  const body = bodySprite(stage, mood, look);
   // Something the pet ate before this page was opened is not chewed again.
   const eating = mood === "eating" && pet.lastBite !== null;
   return (
@@ -257,8 +266,8 @@ function Actor({ view, pet }: { view: PetView; pet: PetState }) {
       {/* Quieter than the popup: sparkles, but no hop over a page people work in. */}
       {view.celebrating && <Sparkles spots={BIRTHDAY_SPARKLES} />}
       <div class={`ov-actor ov-bob ${motion}`} style={place(40, actorTop(stage))}>
-        <Sprite sprite={bodySprite(stage, mood)} scale={UNIT} />
-        {blinks && <Blink row={BLINK_ROW[stage]} />}
+        <Sprite sprite={body} scale={UNIT} />
+        {blinks && <Blink row={blinkRow(stage, look)} on={body} />}
       </div>
       {eating && (
         <div class="ov-prop ov-chomp" aria-hidden="true" style={place(46, COOKIE_TOP[stage])}>
