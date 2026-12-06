@@ -9,12 +9,13 @@ Every pet hatches in a random color family and keeps it for life. As an adult, i
 - **Decided (Nayed, 2026-12-06):** four families with these shares of eggs: jade 40%, azure 20%, violet 20%, rose 20%.
 - **Decided (Nayed, 2026-12-06):** the adult variant sets the tone: the feaster is pastel, the steady adult keeps the base tone it hatched with, and the wild adult is vivid. Baby, child and teen are always the base tone.
 - **Decided (Nayed, 2026-12-06):** yellow, orange, red and gray stay out of the families. Yellow brings back the Pikachu look the jade replaced; orange is the food color; red is the weekly ruler near its limit; gray means sulky and "can't reach Claude".
-- **Proposed:** pets that hatched before families ship are jade, as they always were. Changing a pet's color in the middle of its life would break "kept for life".
-- **Proposed:** the color is revealed at hatching. The egg keeps its cream shell, and the hatched baby is the first time the color shows.
-- **Proposed:** the family is saved with the pet and survives backups. It goes into the same state version as the adult's variant and shape (ADULT-VARIANTS.md).
-- **Proposed:** the debug page can force the family, so every family can be checked on every stage.
-- **Open:** whether the popup ever names the color.
-- **Proposed:** more families can come later; a family is one row of colors, with no new drawings.
+- **Decided (Nayed, 2026-12-06):** color families and the adult shapes ship together, in the release after the thresholds are set (ADULT-VARIANTS.md).
+- **Proposed:** pets that hatched before families ship are jade, as they always were. Changing a pet's color in the middle of its life would break "kept for life". **Built** as proposed. An egg from before families gets its color when it hatches, like a new one.
+- **Proposed:** the color is revealed at hatching. The egg keeps its cream shell, and the hatched baby is the first time the color shows. **Built** as proposed: the roll happens on the read that hatches the egg.
+- **Proposed:** the family is saved with the pet and survives backups. It goes into the same state version as the adult's variant and shape (ADULT-VARIANTS.md). **Built:** pet state version 6, `family`, null while the pet is an egg.
+- **Proposed:** the debug page can force the family, so every family can be checked on every stage. **Built,** with a sheet of every drawing in the chosen family.
+- **Decided (Nayed, 2026-12-06):** the popup's text never names the color. The screen-reader descriptions do, in the pet's tone, for example "bright azure blue", because they describe what is drawn.
+- **Proposed:** more families can come later; a family is one row of colors, with no new drawings. **Built:** a family is an entry in `color-families.json` plus its name for the screen-reader descriptions. A build that doesn't know a pet's family draws it as jade.
 
 ## The tones
 
@@ -43,13 +44,14 @@ Jade's base and sulky are today's colors, so a jade pet looks exactly as it does
 
 The same table is in `assets/color-families.json`, ready to load.
 
-## What changes in the code
+## In the code
 
-- **Every sprite of the pet** takes the family's tone: bodies, faces in the toolbar icon, the hatched frame and the baby. Today all of them are jade in `sprites.json`; the family replaces `y`, `o`, `b` and `p` when a sprite is drawn.
+- **Built:** every sprite of the pet takes the family's tone: bodies, faces in the toolbar icon, the hatched frame and the baby. All of them are jade in `sprites.json`; the family replaces `y`, `o`, `b` and `p` when a sprite is drawn, but only the letters that sprite uses. The child, which has no belly, takes only the body and shade.
+- **Built:** the baby's blue tears used `b`, the belly's letter, and would have taken the belly color. They now have their own letter, `t`.
 - **Not recolored:** the egg and its frames, the note left when the pet runs away, cookies, sparkles, and the gray "can't reach Claude" sprites.
-- **The blink** paints the body color over the eyes. Today that is a fixed jade (`BODY_COLOR`); it must become the pet's body color in its family and tone.
+- **Built:** the blink paints the body color of the drawing it covers over the eyes, so it follows the family and tone. It was a fixed jade.
 - **The extension's own icons** in `assets/icons/` stay jade: they are Pixiu's logo, not the user's pet.
-- **The artboards** keep a jade pet by default, so they stay comparable; the debug page shows the other families.
+- **Built:** the artboards keep a jade pet, so the 26 from before came out unchanged. `artboards/grew-up-feaster-popup.png` shows jade's pastel tone. The debug page shows the other families.
 
 ## Images
 

@@ -45,7 +45,7 @@ The pet logic sees only this, refreshed on each poll:
 - **Decided (Nayed, 2026-11-26):** the pet remembers its last birthday: when it was, the age it reached, and the age before. Pets from 0.2.0 and older start with none, so a pet from 0.2.0 does not celebrate after an update. A pet from 0.1.0 does, if the XP it is credited pays for a catch-up birthday.
 - **Decided (Nayed, 2026-11-26):** several ages paid for at once make one celebration, for the age reached.
 - **Decided (Nayed, 2026-11-26):** a pet with no name waits to celebrate until it has one, and the party pauses while it can't reach Claude.
-- **Decided (Nayed, 2026-11-26):** a birthday that brings a new stage says so: "Now a child!", "Now a teen!", "Now an adult!". Any other says "Happy birthday!".
+- **Decided (Nayed, 2026-11-26):** a birthday that brings a new stage says so: "Now a child!", "Now a teen!", "Now an adult!". Any other says "Happy birthday!". **Built (2026-12-06):** the adult says which variant it became, "Now an adult! A feaster." or "Now an adult! A wild one."; the steady one keeps "Now an adult!" (ADULT-VARIANTS.md).
 - **Decided (Nayed, 2026-11-26):** the toolbar badge stays the food badge on a birthday. Only the tooltip mentions it, because a number there would read as a percent.
 
 ## Life stages
@@ -78,6 +78,7 @@ The age boundaries for child, teen, and adult were Claude's suggestion to match 
 - **Decided:** the name field appears in both the popup and the on-page overlay. Whichever the user sees first does the job.
 - **Decided:** the pet stays unnamed until the user names it, and the toolbar icon keeps a `!` badge until then.
 - **Decided:** the pet can be renamed later in settings.
+- **Decided (Nayed, 2026-12-06):** a random roll at hatching picks the pet's color family, which it keeps for life. The egg is cream in every family; the hatched baby is the first time the color shows. See COLOR-FAMILIES.md.
 - **Proposed:** the hatch plays as three frames: cracked, peeking (the shell splits and two eyes look out), hatched (the baby sits in the bottom half of the shell with the top half on its head). The baby keeps that top half as a hat for the whole baby stage.
 
 ## Moods
@@ -98,7 +99,7 @@ The age boundaries for child, teen, and adult were Claude's suggestion to match 
 ## Condition
 
 - **Decided:** the pet's look drifts with recent habits. It does not lock in one form forever.
-- **Decided (Nayed, 2026-12-05):** the adult's form will be the exception: picked once from the child and teen years, and kept for life. The sulky look still drifts on top of it. See ADULT-VARIANTS.md.
+- **Decided (Nayed, 2026-12-05):** the adult's form is the exception: picked once from the child and teen years, and kept for life. The sulky look still drifts on top of it, in the grayed version of the pet's color family. See ADULT-VARIANTS.md. **Built.**
 - **Proposed:** condition is computed from a rolling window of about the last four weeks of weekly fullness. Well-fed weeks keep it sleek. Thin weeks turn it sulky: a grayed, duller color and a scowl. It recovers as the user feeds it again.
 - **Decided (Nayed, during the build):** the pet is sulky when the average weekly peak of the last four completed weeks is under 25%. It needs two completed weeks of history before it can sulk. A good current week counts right away, so feeding the pet helps before the week ends.
 
@@ -146,5 +147,5 @@ All of these were discussed and set aside on purpose.
 - **Retirement.** The user chooses when a pet's life ends. The retired pet goes into an album with its age and traits and leaves an egg that inherits one trait.
 - **Generations and a family tree.**
 - **Lifetime milestones.** Permanent marks for age in weeks, total full sessions, longest well-fed streak.
-- **Adult variants.** The adult form depending on how the pet was cared for. Only one well-fed adult is drawn. Being designed: see ADULT-VARIANTS.md.
+- **Adult variants.** The adult form depending on how the pet was cared for. **Built (2026-12-06):** three variants in three shapes each, picked by eating habits and a roll; the release waits for the thresholds. See ADULT-VARIANTS.md.
 - **What it ate.** The usage response splits the week by product (Claude Code, chats, and so on), so the pet could show what it ate.

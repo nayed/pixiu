@@ -24,12 +24,12 @@ These were decided by Nayed during the design conversation.
 - **No death.** At worst the pet runs away, and it comes back. See RULES.md.
 - **Three surfaces.** A popup, a toolbar icon whose face changes, and a small companion drawn on the Claude page. All three are designed and built. Version one was the first two; the companion on the Claude page followed before the first release (see MVP.md).
 - **Color pixel art.** Not the monochrome look of the original toy.
-- **Jade green with gold horns.** The first drawings were yellow with pointed ears and read too close to Pikachu, especially next to the name. The pet was recolored jade (a pixiu is often carved in jade) and the ears became horns.
+- **Jade green with gold horns.** The first drawings were yellow with pointed ears and read too close to Pikachu, especially next to the name. The pet was recolored jade (a pixiu is often carved in jade) and the ears became horns. Jade stays Pixiu's own color and the most common of the color families pets hatch in (COLOR-FAMILIES.md).
 
 ## How the original Tamagotchi informs this
 
 - The original ran in real time and beeped for attention. Pixiu runs on real usage and never nags.
-- The original's adult form depended on "care mistakes." Pixiu judges care on the weekly bar (see RULES.md).
+- The original's adult form depended on "care mistakes." Pixiu judges care on eating habits, the pattern of meals and not the amount, so no adult is a punishment (see ADULT-VARIANTS.md).
 - The original wiped everything at death. That was tolerable for a pet that lived three weeks and would not be for one that lives three months, which is why Pixiu has no death.
 - Later Tamagotchi models added generations: an adult left an egg behind. Pixiu keeps that idea for later, as voluntary retirement.
 

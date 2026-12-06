@@ -12,22 +12,22 @@ This folder started as the handoff from the design conversation to implementatio
 4. [DESIGN.md](DESIGN.md): the visual system, the surfaces, the sprites, and the animations.
 5. [MVP.md](MVP.md): what version one includes, what waits, and the open questions.
 6. [PLAN.md](PLAN.md): a suggested build order.
-7. [ADULT-VARIANTS.md](ADULT-VARIANTS.md): the adult variants and their nine shapes, all drawn.
+7. [ADULT-VARIANTS.md](ADULT-VARIANTS.md): the adult variants and their nine shapes.
 8. [COLOR-FAMILIES.md](COLOR-FAMILIES.md): the color each pet hatches in, and how the adult variant tones it.
 
 ## What else is here
 
 | Path | What it holds |
 |---|---|
-| `artboards/*.png` | Every surface of the built extension (26 images), at 2x. `pnpm artboards` takes them again from the real components, so they match the code. |
+| `artboards/*.png` | Every surface of the built extension (27 images), at 2x. `pnpm artboards` takes them again from the real components, so they match the code. |
 | `artboards/source/` | The original design canvas sources (`.dc.html`) and its layout file, from before the build. They show the first design, which differs in places: the Pixelify Sans font and birthdays on the weekly reset. Reference only; the sprite data inside them is already extracted into `assets/`. |
 | `assets/sprites/*.png` | Every sprite as a pixel-exact PNG at 1x (16 x 16, transparent), ready to use. |
 | `assets/sprites.json` | The same sprites as character grids plus palettes. This is the source of truth for the drawings. |
 | `assets/icons/` | Extension icons at 16, 32, 48, and 128 px (the happy child face). |
 | `assets/sprite-sheet-preview.png` | All sprites on one sheet, for a quick look. |
-| `assets/adult-shapes.json` | The 80 new adult sprites (eight shapes, ten each), in the `sprites.json` format. Not in the extension yet. |
-| `assets/color-families.json` | The color families and their tones, ready to load. Not in the extension yet. |
-| `design/*.png` | Sheets from the design canvas for work that is drawn but not built: every adult shape in each color family, and the color families on every stage. |
+| `assets/adult-shapes.json` | The 80 adult sprites added with the variants (eight shapes, ten each), in the `sprites.json` format. The extension ships them in `src/lib/sprites/sprites.json`. |
+| `assets/color-families.json` | The color families and their tones. The extension ships a copy in `src/lib/sprites/`. |
+| `design/*.png` | Sheets from the design canvas: every adult shape in each color family, and the color families on every stage. The debug page shows the same drawings from the code. |
 | `design/source/` | The design canvas sources for those sheets. Reference only. |
 | `reference/data-test-extension/` | The throwaway extension used to test the data source. Working code for finding the organization ID and reading usage. |
 
