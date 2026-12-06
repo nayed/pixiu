@@ -1,8 +1,10 @@
 // The pet's drawings. Each sprite is rows of characters plus a palette; "." is transparent.
-// sprites.json here is the copy the extension ships. It started as docs/assets/sprites.json.
+// sprites.json here is the copy the extension ships. It started as docs/assets/sprites.json, with
+// docs/assets/adult-shapes.json added. color-families.json is docs/assets/color-families.json.
 
-import type { Look } from "../pet/form";
+import type { Family, Look, Variant } from "../pet/form";
 import type { EggCrack, Mood, Stage } from "../pet/view";
+import colors from "./color-families.json";
 import data from "./sprites.json";
 
 export type Sprite = {
@@ -40,11 +42,50 @@ function drawings(stage: Stage, look: Look): string {
   return variant === "steady" && shape === "a" ? "adult" : `adult-${variant}-${shape}`;
 }
 
+type Tone = "pastel" | "base" | "vivid" | "sulky";
+
+/** The tone each adult variant gives its color: soft, as hatched, or vivid (COLOR-FAMILIES.md). */
+const VARIANT_TONES: Record<Variant, Tone> = { feaster: "pastel", steady: "base", wild: "vivid" };
+
+/** Sulky is the grayed family at every stage. Otherwise the adult's variant sets the tone. */
+function toneOf(stage: Stage, drawn: Mood, look: Look): Tone {
+  if (drawn === "sulky") return "sulky";
+  return stage === "adult" ? VARIANT_TONES[look.adult.variant] : "base";
+}
+
+const recolored = new Map<string, Sprite>();
+
+/**
+ * A drawing in the pet's color family and tone. The family replaces the body, shade, belly and,
+ * for some families, cheek colors (`y`, `o`, `b`, `p`), but only the ones the drawing uses. The
+ * drawings are jade at its base and sulky tones, so a jade pet looks exactly as it always did.
+ */
+function inFamily(name: SpriteName, family: Family, tone: Tone): Sprite {
+  const key = `${name} ${family} ${tone}`;
+  const cached = recolored.get(key);
+  if (cached) return cached;
+
+  const drawing = sprite(name);
+  const palette = { ...drawing.palette };
+  for (const [letter, color] of Object.entries(colors.families[family][tone])) {
+    if (letter in palette) palette[letter] = color;
+  }
+  const painted: Sprite = { ...drawing, palette };
+  recolored.set(key, painted);
+  return painted;
+}
+
 /** The full creature for the popup and the overlay. */
 export function bodySprite(stage: Stage, mood: Mood, look: Look): Sprite {
   // The baby stage is too short to sulk, so it has no sulky drawing.
   const drawn = stage === "baby" && mood === "sulky" ? "happy" : mood;
-  return sprite(`${drawings(stage, look)}-body-${drawn}` as SpriteName);
+  const name = `${drawings(stage, look)}-body-${drawn}` as SpriteName;
+  return inFamily(name, look.family, toneOf(stage, drawn, look));
+}
+
+/** The just-hatched baby in its shell, the first time its color shows. */
+export function hatchedSprite(look: Look): Sprite {
+  return inFamily("hatch-hatched", look.family, "base");
 }
 
 // The gray "can't reach Claude" colors from docs/DESIGN.md. Cheeks take the body color, which
@@ -122,10 +163,11 @@ type Painter = {
 export function faceSprite(stage: Stage, mood: Mood, look: Look): Sprite {
   // No face is drawn eating, and the baby has none sulking. Both fall back to the happy face.
   const drawn = mood === "eating" || (stage === "baby" && mood === "sulky") ? "happy" : mood;
-  return sprite(`${drawings(stage, look)}-face-${drawn}` as SpriteName);
+  const name = `${drawings(stage, look)}-face-${drawn}` as SpriteName;
+  return inFamily(name, look.family, toneOf(stage, drawn, look));
 }
 
-/** The gray face shown while usage can't be read. */
+/** The gray face shown while usage can't be read. Gray in every family. */
 export function lostFaceSprite(stage: Stage, look: Look): Sprite {
   return sprite(`${drawings(stage, look)}-face-lost` as SpriteName);
 }

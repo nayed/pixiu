@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { type AdultForm, type Look, SHAPES, STEADY_A, VARIANTS } from "../pet/form";
 import type { Mood, Stage } from "../pet/view";
+import colors from "./color-families.json";
 import {
   blinkRow,
   bodySprite,
   eggSprite,
   faceSprite,
+  hatchedSprite,
   lostBodySprite,
   lostFaceSprite,
   paint,
@@ -41,7 +43,7 @@ describe("sprites", () => {
         expect(faceSprite(stage, mood, JADE), `${stage} ${mood}`).toBeDefined();
       }
     }
-    expect(bodySprite("baby", "sulky", JADE)).toBe(sprite("baby-body-happy"));
+    expect(bodySprite("baby", "sulky", JADE)).toEqual(sprite("baby-body-happy"));
   });
 
   it("has a body and a face for every adult form and mood, and a gray face", () => {
@@ -56,13 +58,17 @@ describe("sprites", () => {
   });
 
   it("keeps today's names for Steady A, and uses the form's own for the others", () => {
-    expect(bodySprite("adult", "happy", JADE)).toBe(sprite("adult-body-happy"));
+    const rows = (drawing: { rows: string[] }) => drawing.rows;
+    expect(rows(bodySprite("adult", "happy", JADE))).toBe(rows(sprite("adult-body-happy")));
     expect(lostFaceSprite("adult", JADE)).toBe(sprite("adult-face-lost"));
     const wildC = look({ variant: "wild", shape: "c" });
-    expect(bodySprite("adult", "stuffed", wildC)).toBe(sprite("adult-wild-c-body-stuffed"));
-    expect(faceSprite("adult", "eating", wildC)).toBe(sprite("adult-wild-c-face-happy"));
+    const stuffed = bodySprite("adult", "stuffed", wildC);
+    expect(rows(stuffed)).toBe(rows(sprite("adult-wild-c-body-stuffed")));
+    expect(rows(faceSprite("adult", "eating", wildC))).toBe(
+      rows(sprite("adult-wild-c-face-happy")),
+    );
     // The form only matters once the pet is an adult.
-    expect(bodySprite("teen", "happy", wildC)).toBe(sprite("teen-body-happy"));
+    expect(rows(bodySprite("teen", "happy", wildC))).toBe(rows(sprite("teen-body-happy")));
   });
 
   it("stands every adult on row 15, with its open mouth where the cookie goes", () => {
@@ -100,6 +106,100 @@ describe("sprites", () => {
       }
     }
     expect(blinkRow("adult", look({ variant: "feaster", shape: "b" }))).toBe(7);
+  });
+});
+
+describe("color families", () => {
+  const { jade, azure, rose, violet } = colors.families;
+  const pet = (family: Look["family"], adult: AdultForm = STEADY_A): Look => ({ family, adult });
+  const feaster = (family: Look["family"]) => pet(family, { variant: "feaster", shape: "b" });
+  const wild = (family: Look["family"]) => pet(family, { variant: "wild", shape: "c" });
+  const colorsOf = (drawing: { palette: Record<string, string> }) => drawing.palette;
+
+  it("leaves a jade pet exactly as it was drawn, at every stage and mood", () => {
+    for (const stage of STAGES) {
+      for (const mood of MOODS) {
+        const drawn = stage === "baby" && mood === "sulky" ? "happy" : mood;
+        const face = mood === "eating" || drawn !== mood ? "happy" : mood;
+        expect(bodySprite(stage, mood, JADE), `${stage} ${mood}`).toEqual(
+          sprite(`${stage}-body-${drawn}` as never),
+        );
+        expect(faceSprite(stage, mood, JADE), `${stage} ${mood}`).toEqual(
+          sprite(`${stage}-face-${face}` as never),
+        );
+      }
+    }
+    expect(hatchedSprite(JADE)).toEqual(sprite("hatch-hatched"));
+    expect(jade.base).toMatchObject({ y: "#5cc8a0", o: "#3a9e7c", b: "#e3f7ec" });
+  });
+
+  it("paints the baby, child and teen in the family's base tone", () => {
+    // The child has no belly, so it takes only the body and shade, and keeps its pink cheeks.
+    const child = colorsOf(bodySprite("child", "happy", pet("azure")));
+    expect(child).toMatchObject({ y: azure.base.y, o: azure.base.o, p: "#ff7a90" });
+    expect(child).not.toHaveProperty("b");
+    expect(colorsOf(faceSprite("teen", "hungry", pet("violet")))).toMatchObject({
+      y: violet.base.y,
+    });
+    // An adult form on record changes nothing before adulthood.
+    expect(colorsOf(bodySprite("teen", "happy", wild("violet")))).toMatchObject({
+      y: violet.base.y,
+      o: violet.base.o,
+    });
+  });
+
+  it("paints the hatched baby in its color, but not its shell", () => {
+    const hatched = colorsOf(hatchedSprite(pet("rose")));
+    expect(hatched).toMatchObject({ y: rose.base.y, p: rose.base.p });
+    expect(hatched.w).toBe(sprite("hatch-hatched").palette.w);
+    expect(hatched.d).toBe(sprite("hatch-hatched").palette.d);
+  });
+
+  it("tones the adult by its variant: feaster pastel, steady base, wild vivid", () => {
+    expect(colorsOf(bodySprite("adult", "happy", feaster("azure")))).toMatchObject(azure.pastel);
+    expect(colorsOf(bodySprite("adult", "happy", pet("azure")))).toMatchObject(azure.base);
+    expect(colorsOf(bodySprite("adult", "happy", wild("azure")))).toMatchObject(azure.vivid);
+    // Wild C's brow stripes are drawn in the shade, so its faces take the family's shade too.
+    expect(colorsOf(faceSprite("adult", "happy", wild("violet")))).toMatchObject(violet.vivid);
+  });
+
+  it("grays every sulky drawing in the family's sulky tone, whatever the variant", () => {
+    expect(colorsOf(bodySprite("child", "sulky", pet("rose")))).toMatchObject({
+      y: rose.sulky.y,
+      o: rose.sulky.o,
+    });
+    expect(colorsOf(bodySprite("adult", "sulky", feaster("rose")))).toMatchObject(rose.sulky);
+    expect(colorsOf(faceSprite("adult", "sulky", wild("azure")))).toMatchObject({
+      y: azure.sulky.y,
+    });
+  });
+
+  it("gives rose pets their own cheeks, which would vanish on a pink body", () => {
+    expect(colorsOf(bodySprite("baby", "happy", pet("rose"))).p).toBe(rose.base.p);
+    expect(colorsOf(bodySprite("adult", "happy", wild("rose"))).p).toBe(rose.vivid.p);
+    expect(colorsOf(bodySprite("adult", "happy", wild("azure"))).p).toBe("#ff7a90");
+  });
+
+  it("leaves what is not the pet's own color alone", () => {
+    // The baby's tears stay blue, and its eyes and horns keep their colors.
+    const crying = colorsOf(bodySprite("baby", "hungry", pet("violet")));
+    expect(crying.t).toBe("#4aa8ff");
+    expect(colorsOf(bodySprite("adult", "happy", pet("rose"))).h).toBe("#f3d98b");
+    // Gray means "can't reach Claude" in every family.
+    const adult = pet("azure", { variant: "wild", shape: "a" });
+    expect(lostFaceSprite("adult", adult)).toBe(sprite("adult-wild-a-face-lost"));
+    expect(colorsOf(lostBodySprite("adult", adult))).toMatchObject({ y: "#c2c4cf" });
+  });
+
+  it("never changes the drawings it starts from", () => {
+    bodySprite("adult", "happy", wild("rose"));
+    expect(sprite("adult-wild-c-body-happy").palette.y).toBe("#5cc8a0");
+  });
+
+  it("returns the same object each time, so it is drawn once", () => {
+    expect(bodySprite("adult", "eating", feaster("violet"))).toBe(
+      bodySprite("adult", "eating", feaster("violet")),
+    );
   });
 });
 

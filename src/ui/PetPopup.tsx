@@ -29,6 +29,7 @@ import {
   bodySprite,
   eggSprite,
   HATCHED_BLINK_ROW,
+  hatchedSprite,
   lostBodySprite,
   type Sprite as SpriteData,
   sprite,
@@ -453,7 +454,7 @@ function Hatching(props: PetPopupProps & { stage: Stage; look: Look; frame: Hatc
     actor = (
       <div class="px-actor px-hop" style={stand(96, 56)}>
         <Sprite
-          sprite={sprite("hatch-hatched")}
+          sprite={hatchedSprite(look)}
           scale={UNIT}
           label="A baby pet sitting in the bottom half of its eggshell, wearing the top half as a hat"
         />

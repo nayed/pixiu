@@ -17,6 +17,7 @@ import {
   bodySprite,
   eggSprite,
   HATCHED_BLINK_ROW,
+  hatchedSprite,
   lostBodySprite,
   sprite,
 } from "@/lib/sprites/sprites";
@@ -241,7 +242,7 @@ function Actor({ view, pet }: { view: PetView; pet: PetState }) {
       <>
         <Sparkles spots={HATCH_SPARKLES} />
         <div class="ov-actor ov-hop" style={place(24, 6)}>
-          <Sprite sprite={sprite("hatch-hatched")} scale={UNIT} />
+          <Sprite sprite={hatchedSprite(look)} scale={UNIT} />
           <Blink row={HATCHED_BLINK_ROW} />
         </div>
       </>
