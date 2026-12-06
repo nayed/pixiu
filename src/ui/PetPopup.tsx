@@ -9,6 +9,7 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { agoText, timeLeftText } from "@/lib/format";
 import { RULES, type Settings } from "@/lib/pet/config";
+import type { Look } from "@/lib/pet/form";
 import { growthOf, xpToGrow } from "@/lib/pet/growth";
 import type { PetState } from "@/lib/pet/state";
 import {
@@ -24,7 +25,7 @@ import {
 } from "@/lib/pet/view";
 import { rulerLevel } from "@/lib/ruler";
 import {
-  BLINK_ROW,
+  blinkRow,
   bodySprite,
   eggSprite,
   HATCHED_BLINK_ROW,
@@ -143,7 +144,7 @@ function bodyFor(view: PetView, props: PetPopupProps, hatchFrame: HatchFrame): B
         <StillActor sprite={sprite("note-ran-away")} label="A note left on the ground" top={64} />
       ) : (
         <StillActor
-          sprite={lostBodySprite(view.stage)}
+          sprite={lostBodySprite(view.stage, view.look)}
           label={`${name} in gray, standing still with a question mark above its head`}
           top={actorTop(view.stage)}
         />
@@ -162,7 +163,7 @@ function bodyFor(view: PetView, props: PetPopupProps, hatchFrame: HatchFrame): B
     return {
       // Short enough to stay on one line, so the layout does not jump between frames.
       title: hatchFrame === "hatched" ? "It hatched!" : "It's hatching!",
-      content: <Hatching {...props} stage={view.stage} frame={hatchFrame} />,
+      content: <Hatching {...props} stage={view.stage} look={view.look} frame={hatchFrame} />,
     };
   }
   return {
@@ -174,6 +175,7 @@ function bodyFor(view: PetView, props: PetPopupProps, hatchFrame: HatchFrame): B
         now={now}
         name={view.name}
         stage={view.stage}
+        look={view.look}
         mood={view.mood}
         celebrating={view.celebrating}
       >
@@ -409,8 +411,8 @@ function Sparkles({ spots }: { spots: SparkleSpot[] }) {
   );
 }
 
-function Hatching(props: PetPopupProps & { stage: Stage; frame: HatchFrame }) {
-  const { pet, stage, frame, onName } = props;
+function Hatching(props: PetPopupProps & { stage: Stage; look: Look; frame: HatchFrame }) {
+  const { pet, stage, look, frame, onName } = props;
   const [name, setName] = useState("");
   const baby = stage === "baby";
 
@@ -420,11 +422,11 @@ function Hatching(props: PetPopupProps & { stage: Stage; frame: HatchFrame }) {
     actor = (
       <div class="px-actor px-bob" style={stand(96, actorTop(stage))}>
         <Sprite
-          sprite={bodySprite(stage, "happy")}
+          sprite={bodySprite(stage, "happy", look)}
           scale={UNIT}
           label="Your pet, waiting for a name"
         />
-        <Blink row={BLINK_ROW[stage]} />
+        <Blink row={blinkRow(stage, look)} />
       </div>
     );
   } else if (frame === "cracked") {
@@ -558,11 +560,12 @@ function Pet(props: {
   now: Date;
   name: string;
   stage: Stage;
+  look: Look;
   mood: Mood;
   celebrating: Celebration | null;
   children?: ComponentChildren;
 }) {
-  const { pet, now, name, stage, mood, celebrating } = props;
+  const { pet, now, name, stage, look, mood, celebrating } = props;
   const stomach = stomachWindow(pet.reading, now);
   const perWeek = pet.reading?.short === null;
   const top = actorTop(stage);
@@ -598,11 +601,11 @@ function Pet(props: {
         )}
         <div class={`px-actor ${movement}`} style={stand(76, top)}>
           <Sprite
-            sprite={bodySprite(stage, mood)}
+            sprite={bodySprite(stage, mood, look)}
             scale={UNIT}
             label={`${STAGE_LABEL[stage](name)}, ${mood}${celebrating ? ", celebrating its birthday" : ""}`}
           />
-          {blinks && <Blink row={BLINK_ROW[stage]} />}
+          {blinks && <Blink row={blinkRow(stage, look)} />}
         </div>
         {mood === "eating" && (
           // In front of the mouth, overlapping the cheek, so it reads as being eaten.

@@ -4,6 +4,7 @@
 import type { UsageFailureReason, UsageReading, UsageWindow } from "../usage/snapshot";
 import { awakeMs } from "./awake";
 import { RULES, type Settings } from "./config";
+import { type Look, lookOf } from "./form";
 import type { PetState } from "./state";
 
 export type Stage = "baby" | "child" | "teen" | "adult";
@@ -22,6 +23,8 @@ export type PetView = (
       age: number;
       name: string | null;
       celebrating: Celebration | null;
+      /** Its color family and adult form, which every drawing of it follows. */
+      look: Look;
     }
   | { kind: "ran-away"; stage: Stage; age: number; name: string | null }
 ) & {
@@ -130,5 +133,6 @@ export function viewPet(state: PetState, now: Date, settings: Settings): PetView
   if (state.ranAway) return { kind: "ran-away", stage, age, name, unreachable };
   const mood = moodFor(state, stage, now, settings);
   const celebrating = celebrationOf(state, now);
-  return { kind: "pet", stage, mood, age, name, unreachable, celebrating };
+  const look = lookOf(state);
+  return { kind: "pet", stage, mood, age, name, unreachable, celebrating, look };
 }

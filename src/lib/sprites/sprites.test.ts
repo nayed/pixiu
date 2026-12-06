@@ -1,10 +1,25 @@
 import { describe, expect, it } from "vitest";
+import { type AdultForm, type Look, SHAPES, STEADY_A, VARIANTS } from "../pet/form";
 import type { Mood, Stage } from "../pet/view";
-import { BLINK_ROW, bodySprite, eggSprite, lostBodySprite, paint, sprite } from "./sprites";
+import {
+  blinkRow,
+  bodySprite,
+  eggSprite,
+  faceSprite,
+  lostBodySprite,
+  lostFaceSprite,
+  paint,
+  sprite,
+} from "./sprites";
 import data from "./sprites.json";
 
 const STAGES: Stage[] = ["baby", "child", "teen", "adult"];
 const MOODS: Mood[] = ["happy", "eating", "hungry", "stuffed", "sulky"];
+const FORMS: AdultForm[] = VARIANTS.flatMap((variant) =>
+  SHAPES.map((shape) => ({ variant, shape })),
+);
+const look = (adult: AdultForm = STEADY_A): Look => ({ family: "jade", adult });
+const JADE = look();
 
 describe("sprites", () => {
   it("has well-formed drawings: full rows and a color for every character", () => {
@@ -19,11 +34,51 @@ describe("sprites", () => {
     }
   });
 
-  it("has a body for every stage and mood", () => {
+  it("has a body and a face for every stage and mood", () => {
     for (const stage of STAGES) {
-      for (const mood of MOODS) expect(bodySprite(stage, mood), `${stage} ${mood}`).toBeDefined();
+      for (const mood of MOODS) {
+        expect(bodySprite(stage, mood, JADE), `${stage} ${mood}`).toBeDefined();
+        expect(faceSprite(stage, mood, JADE), `${stage} ${mood}`).toBeDefined();
+      }
     }
-    expect(bodySprite("baby", "sulky")).toBe(sprite("baby-body-happy"));
+    expect(bodySprite("baby", "sulky", JADE)).toBe(sprite("baby-body-happy"));
+  });
+
+  it("has a body and a face for every adult form and mood, and a gray face", () => {
+    for (const form of FORMS) {
+      const name = `${form.variant} ${form.shape}`;
+      for (const mood of MOODS) {
+        expect(bodySprite("adult", mood, look(form)), `${name} ${mood}`).toBeDefined();
+        expect(faceSprite("adult", mood, look(form)), `${name} ${mood}`).toBeDefined();
+      }
+      expect(lostFaceSprite("adult", look(form)), name).toBeDefined();
+    }
+  });
+
+  it("keeps today's names for Steady A, and uses the form's own for the others", () => {
+    expect(bodySprite("adult", "happy", JADE)).toBe(sprite("adult-body-happy"));
+    expect(lostFaceSprite("adult", JADE)).toBe(sprite("adult-face-lost"));
+    const wildC = look({ variant: "wild", shape: "c" });
+    expect(bodySprite("adult", "stuffed", wildC)).toBe(sprite("adult-wild-c-body-stuffed"));
+    expect(faceSprite("adult", "eating", wildC)).toBe(sprite("adult-wild-c-face-happy"));
+    // The form only matters once the pet is an adult.
+    expect(bodySprite("teen", "happy", wildC)).toBe(sprite("teen-body-happy"));
+  });
+
+  it("stands every adult on row 15, with its open mouth where the cookie goes", () => {
+    for (const form of FORMS) {
+      const name = `${form.variant} ${form.shape}`;
+      for (const mood of MOODS) {
+        expect(bodySprite("adult", mood, look(form)).rows[15], `${name} ${mood}`).not.toBe(
+          ".".repeat(16),
+        );
+      }
+      const mouth = bodySprite("adult", "eating", look(form))
+        .rows.slice(9, 12)
+        .map((row) => row.slice(6, 10))
+        .join("");
+      expect(mouth, name).toContain("r");
+    }
   });
 
   it("has an egg for every crack", () => {
@@ -32,21 +87,29 @@ describe("sprites", () => {
     expect(eggSprite("full")).toBe(sprite("egg-hatching"));
   });
 
-  it("has open eyes on the blink row of every happy body", () => {
-    for (const stage of STAGES) {
-      const row = bodySprite(stage, "happy").rows[BLINK_ROW[stage]];
-      expect(`${row?.slice(4, 6)}${row?.slice(10, 12)}`, stage).toBe("wewe");
+  it("has open eyes on the blink row of every body that blinks", () => {
+    const eyes = (stage: Stage, mood: Mood, of: Look) => {
+      const row = bodySprite(stage, mood, of).rows[blinkRow(stage, of)];
+      return `${row?.slice(4, 6)}${row?.slice(10, 12)}`;
+    };
+    for (const mood of ["happy", "hungry", "eating"] as const) {
+      for (const stage of STAGES) expect(eyes(stage, mood, JADE), `${stage} ${mood}`).toBe("wewe");
+      for (const form of FORMS) {
+        const name = `${form.variant} ${form.shape} ${mood}`;
+        expect(eyes("adult", mood, look(form)), name).toMatch(/^[ew]{4}$/);
+      }
     }
+    expect(blinkRow("adult", look({ variant: "feaster", shape: "b" }))).toBe(7);
   });
 });
 
 describe("lostBodySprite", () => {
   it("uses the drawn gray child", () => {
-    expect(lostBodySprite("child")).toBe(sprite("child-body-lost"));
+    expect(lostBodySprite("child", JADE)).toBe(sprite("child-body-lost"));
   });
 
   it("makes the other stages gray, with no cheeks and a flat mouth", () => {
-    const teen = lostBodySprite("teen");
+    const teen = lostBodySprite("teen", JADE);
     expect(teen.palette).toMatchObject({ y: "#c2c4cf", o: "#9a9dab", h: "#dcdde4", p: "#c2c4cf" });
     expect(teen.rows[9]).toBe("..kyyyyyyyyyyk..");
     expect(teen.rows[10]).toBe("..kyyyykkyyyyk..");
@@ -61,8 +124,24 @@ describe("lostBodySprite", () => {
     expect(built.map((row) => row.replaceAll("p", "y"))).toEqual(sprite("child-body-lost").rows);
   });
 
+  it("closes Wild A's toothy grin before flattening it", () => {
+    const wildA = lostBodySprite("adult", look({ variant: "wild", shape: "a" }));
+    expect(wildA.rows[9]).toBe(".kyyyyyyyyyyyyk.");
+    expect(wildA.rows[10]).toBe(".kyyyyykkyyyyyk.");
+    expect(sprite("adult-wild-a-body-happy").rows[9]).toBe(".kyyykwwwwkyyyk.");
+  });
+
+  it("makes every adult form gray", () => {
+    for (const form of FORMS) {
+      const gray = lostBodySprite("adult", look(form));
+      expect(gray.palette, `${form.variant} ${form.shape}`).toMatchObject({ y: "#c2c4cf" });
+    }
+  });
+
   it("returns the same object each time, so it is drawn once", () => {
-    expect(lostBodySprite("adult")).toBe(lostBodySprite("adult"));
+    expect(lostBodySprite("adult", JADE)).toBe(lostBodySprite("adult", JADE));
+    const feasterB = look({ variant: "feaster", shape: "b" });
+    expect(lostBodySprite("adult", feasterB)).not.toBe(lostBodySprite("adult", JADE));
   });
 });
 

@@ -13,7 +13,7 @@ import { growthOf } from "@/lib/pet/growth";
 import type { PetState } from "@/lib/pet/state";
 import { type PetView, type Stage, stomachWindow, viewPet } from "@/lib/pet/view";
 import {
-  BLINK_ROW,
+  blinkRow,
   bodySprite,
   eggSprite,
   HATCHED_BLINK_ROW,
@@ -223,13 +223,13 @@ function Actor({ view, pet }: { view: PetView; pet: PetState }) {
     );
   }
 
-  const { stage, mood } = view;
+  const { stage, mood, look } = view;
   if (view.unreachable) {
     // The gray pet stands still.
     return (
       <>
         <div class="ov-actor" style={place(40, actorTop(stage))}>
-          <Sprite sprite={lostBodySprite(stage)} scale={UNIT} />
+          <Sprite sprite={lostBodySprite(stage, look)} scale={UNIT} />
         </div>
         <Mark>?</Mark>
       </>
@@ -257,8 +257,8 @@ function Actor({ view, pet }: { view: PetView; pet: PetState }) {
       {/* Quieter than the popup: sparkles, but no hop over a page people work in. */}
       {view.celebrating && <Sparkles spots={BIRTHDAY_SPARKLES} />}
       <div class={`ov-actor ov-bob ${motion}`} style={place(40, actorTop(stage))}>
-        <Sprite sprite={bodySprite(stage, mood)} scale={UNIT} />
-        {blinks && <Blink row={BLINK_ROW[stage]} />}
+        <Sprite sprite={bodySprite(stage, mood, look)} scale={UNIT} />
+        {blinks && <Blink row={blinkRow(stage, look)} />}
       </div>
       {eating && (
         <div class="ov-prop ov-chomp" aria-hidden="true" style={place(46, COOKIE_TOP[stage])}>

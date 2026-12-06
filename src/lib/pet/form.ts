@@ -39,3 +39,14 @@ export function rollFamily(dice: Dice): Family {
 export function rollShape(dice: Dice): Shape {
   return SHAPES[Math.floor(dice() * SHAPES.length)] ?? "a";
 }
+
+/** How a hatched pet is drawn: its color family and, once grown, its adult form. */
+export type Look = { family: Family; adult: AdultForm };
+
+/**
+ * A pet's look. Where nothing is on record, it is jade and Steady A, as every pet was before
+ * families and variants.
+ */
+export function lookOf(pet: { family: Family | null; adult: AdultForm | null }): Look {
+  return { family: pet.family ?? FIRST_FAMILY, adult: pet.adult ?? STEADY_A };
+}
