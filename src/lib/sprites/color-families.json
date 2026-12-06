@@ -1,0 +1,100 @@
+{
+  "note": "Color families. A pet hatches in one family and keeps it for life. share is the percent of eggs. Tones replace the palette letters y (body), o (shade), b (belly or chest) and, where given, p (cheeks). Baby, child, teen and the steady adult use base; the feaster adult uses pastel; the wild adult uses vivid; every sulky sprite uses sulky. Lost (gray) sprites and eggs are not recolored.",
+  "families": {
+    "jade": {
+      "share": 40,
+      "pastel": {
+        "y": "#a6e3c8",
+        "o": "#74bfa0",
+        "b": "#f0fbf6"
+      },
+      "base": {
+        "y": "#5cc8a0",
+        "o": "#3a9e7c",
+        "b": "#e3f7ec"
+      },
+      "vivid": {
+        "y": "#1fd39a",
+        "o": "#12a576",
+        "b": "#e0fbf1"
+      },
+      "sulky": {
+        "y": "#a9b8a6",
+        "o": "#869784",
+        "b": "#c9d4c6"
+      }
+    },
+    "azure": {
+      "share": 20,
+      "pastel": {
+        "y": "#a9d2f5",
+        "o": "#78acd8",
+        "b": "#f0f7fe"
+      },
+      "base": {
+        "y": "#6ab4ec",
+        "o": "#4389c4",
+        "b": "#e8f3fd"
+      },
+      "vivid": {
+        "y": "#2a9df4",
+        "o": "#1f73c2",
+        "b": "#e6f3ff"
+      },
+      "sulky": {
+        "y": "#a7b3bd",
+        "o": "#86929c",
+        "b": "#c9d0d6"
+      }
+    },
+    "violet": {
+      "share": 20,
+      "pastel": {
+        "y": "#cdb9f2",
+        "o": "#a38fd2",
+        "b": "#f7f2fe"
+      },
+      "base": {
+        "y": "#a48ae6",
+        "o": "#7d64c2",
+        "b": "#f0ebfd"
+      },
+      "vivid": {
+        "y": "#8f63f5",
+        "o": "#6a40d0",
+        "b": "#efe8ff"
+      },
+      "sulky": {
+        "y": "#b2aab9",
+        "o": "#918a98",
+        "b": "#d2ccd6"
+      }
+    },
+    "rose": {
+      "share": 20,
+      "pastel": {
+        "y": "#f6bcd2",
+        "o": "#d892ad",
+        "b": "#fff2f7",
+        "p": "#e0507a"
+      },
+      "base": {
+        "y": "#ee93b5",
+        "o": "#c96d91",
+        "b": "#ffeef5",
+        "p": "#d93f6b"
+      },
+      "vivid": {
+        "y": "#f2589a",
+        "o": "#c63a73",
+        "b": "#ffe8f1",
+        "p": "#ffb3c6"
+      },
+      "sulky": {
+        "y": "#bdaab2",
+        "o": "#9a8a91",
+        "b": "#dacdd2"
+      }
+    }
+  }
+}

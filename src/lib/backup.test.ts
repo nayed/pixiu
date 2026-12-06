@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createBackup, parseBackup, validateBackup } from "./backup";
 import { DEFAULT_SETTINGS } from "./pet/config";
 import { namePet } from "./pet/engine";
-import { NO_HABITS } from "./pet/state";
+import { NO_HABITS, type PetState } from "./pet/state";
 import { createSimulation, feed, feedWeek, poll, wait } from "./sim/simulation";
 
 const START = new Date("2026-11-16T12:00:00Z");
@@ -19,6 +19,12 @@ function grownPet() {
 
 const log = [{ at: START.toISOString(), text: "Hatched" }];
 
+/** The pet without the fields version 6 added, as 0.5.0 and older saved it. */
+function beforeFamilies(pet: PetState) {
+  const { family: _family, adult: _adult, ...rest } = pet;
+  return rest;
+}
+
 describe("backup", () => {
   it("survives a round trip through a file", () => {
     const pet = grownPet();
@@ -30,31 +36,78 @@ describe("backup", () => {
   });
 
   it("brings a pet saved by 0.1.0 up to date, crediting this week's usage as XP", () => {
-    const { xp: _xp, lastBirthday: _birthday, ...rest } = grownPet();
+    const { xp: _xp, lastBirthday: _birthday, ...rest } = beforeFamilies(grownPet());
     const old = { ...rest, version: 1 };
     const backup = createBackup(old as never, undefined, undefined, NOW);
     const restored = validateBackup(JSON.parse(JSON.stringify(backup)));
     expect(restored?.pet).toEqual({
       ...rest,
-      version: 5,
+      version: 6,
       xp: rest.weekPeak,
       lastBirthday: null,
       habits: NO_HABITS,
+      family: "jade",
+      adult: null,
     });
   });
 
   it("brings a pet saved by 0.2.0 up to date, with no birthday on record", () => {
-    const { lastBirthday: _birthday, ...rest } = grownPet();
+    const { lastBirthday: _birthday, ...rest } = beforeFamilies(grownPet());
     const backup = createBackup({ ...rest, version: 2 } as never, undefined, undefined, NOW);
     const restored = validateBackup(JSON.parse(JSON.stringify(backup)));
-    expect(restored?.pet).toEqual({ ...rest, version: 5, lastBirthday: null, habits: NO_HABITS });
+    expect(restored?.pet).toEqual({
+      ...rest,
+      version: 6,
+      lastBirthday: null,
+      habits: NO_HABITS,
+      family: "jade",
+      adult: null,
+    });
   });
 
   it("brings a pet saved by 0.4.0 up to date, counting its habits from zero", () => {
-    const { habits: _habits, ...rest } = grownPet();
+    const { habits: _habits, ...rest } = beforeFamilies(grownPet());
     const backup = createBackup({ ...rest, version: 4 } as never, undefined, undefined, NOW);
     const restored = validateBackup(JSON.parse(JSON.stringify(backup)));
-    expect(restored?.pet).toEqual({ ...rest, version: 5, habits: NO_HABITS });
+    expect(restored?.pet).toEqual({
+      ...rest,
+      version: 6,
+      habits: NO_HABITS,
+      family: "jade",
+      adult: null,
+    });
+  });
+
+  it("brings a pet saved by 0.5.0 up to date: jade, and an adult is Steady A", () => {
+    const child = beforeFamilies(grownPet());
+    const adult = { ...child, age: 14 };
+    const restore = (pet: object) =>
+      validateBackup(
+        JSON.parse(JSON.stringify(createBackup(pet as never, undefined, undefined, NOW))),
+      )?.pet;
+    expect(restore({ ...child, version: 5 })).toEqual({
+      ...child,
+      version: 6,
+      family: "jade",
+      adult: null,
+    });
+    // Its habits were counted, but an adult's form never changes after it grew up.
+    expect(restore({ ...adult, version: 5 })).toMatchObject({
+      family: "jade",
+      adult: { variant: "steady", shape: "a" },
+      habits: child.habits,
+    });
+  });
+
+  it("keeps the color family and the adult form of a pet from this version", () => {
+    const pet: PetState = {
+      ...grownPet(),
+      age: 13,
+      family: "azure",
+      adult: { variant: "wild", shape: "c" },
+    };
+    const restored = parseBackup(JSON.stringify(createBackup(pet, undefined, undefined, NOW)));
+    expect(restored?.pet).toEqual(pet);
   });
 
   it("keeps the habits of a pet from this version", () => {
@@ -90,10 +143,14 @@ describe("backup", () => {
       ...pet,
       orgId: "secret",
       habits: { ...pet.habits, extra: "x".repeat(1000) },
+      adult: { variant: "feaster", shape: "b", album: [] },
       reading: { ...pet.reading, raw: { granite_teacup: null } },
     };
     const backup = createBackup(edited as never, undefined, undefined, NOW);
-    expect(validateBackup(JSON.parse(JSON.stringify(backup)))?.pet).toEqual(pet);
+    expect(validateBackup(JSON.parse(JSON.stringify(backup)))?.pet).toEqual({
+      ...pet,
+      adult: { variant: "feaster", shape: "b" },
+    });
   });
 
   it.each([
@@ -122,6 +179,11 @@ describe("backup", () => {
     ["no habits", { habits: undefined }],
     ["a habit count that is not whole", { habits: { ...NO_HABITS, hungrySpells: 1.5 } }],
     ["a last full window that is not a time", { habits: { ...NO_HABITS, lastFullWindow: "soon" } }],
+    ["an unknown color family", { family: "amber" }],
+    ["no color family field", { family: undefined }],
+    ["an unknown variant", { adult: { variant: "sleepy", shape: "a" } }],
+    ["an unknown shape", { adult: { variant: "wild", shape: "d" } }],
+    ["no adult field", { adult: undefined }],
   ])("rejects a pet with %s", (_name, damage) => {
     const backup = createBackup({ ...grownPet(), ...damage } as never, undefined, undefined, NOW);
     expect(validateBackup(JSON.parse(JSON.stringify(backup)))).toBeNull();

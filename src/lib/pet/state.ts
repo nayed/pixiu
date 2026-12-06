@@ -1,4 +1,6 @@
 import type { UsageFailureReason, UsageReading } from "../usage/snapshot";
+import { RULES } from "./config";
+import { type AdultForm, type Family, FIRST_FAMILY, STEADY_A } from "./form";
 
 /**
  * How the pet ate while it grew up, for the adult it will become (docs/ADULT-VARIANTS.md).
@@ -20,7 +22,7 @@ export type Habits = {
 
 /** Everything the pet remembers. Plain JSON, so it can be saved to storage as it is. */
 export type PetState = {
-  version: 5;
+  version: 6;
   /** When the egg appeared: the first run after install. */
   bornAt: string;
   /** Null until the user names the pet, which can only happen after it hatches. */
@@ -55,6 +57,11 @@ export type PetState = {
   ranAway: boolean;
 
   habits: Habits;
+
+  /** The color family, rolled at hatching and kept for life. Null while the pet is an egg. */
+  family: Family | null;
+  /** The adult's variant and shape, picked on the birthday that makes it an adult. Null before. */
+  adult: AdultForm | null;
 };
 
 export const NO_HABITS: Habits = {
@@ -66,7 +73,7 @@ export const NO_HABITS: Habits = {
 
 export function newPet(now: Date): PetState {
   return {
-    version: 5,
+    version: 6,
     bornAt: now.toISOString(),
     name: null,
     warmth: 0,
@@ -84,11 +91,16 @@ export function newPet(now: Date): PetState {
     weeks: [],
     ranAway: false,
     habits: NO_HABITS,
+    family: null,
+    adult: null,
   };
 }
 
+/** The pet as 0.5.0 saved it, before color families and adult variants. */
+export type PetStateV5 = Omit<PetState, "version" | "family" | "adult"> & { version: 5 };
+
 /** The pet as 0.3.0 and 0.4.0 saved it, before it counted its habits. */
-export type PetStateV4 = Omit<PetState, "version" | "habits"> & { version: 4 };
+export type PetStateV4 = Omit<PetStateV5, "version" | "habits"> & { version: 4 };
 
 /** The pet as the birthday update saved it, when an egg hatched at 10 warmth instead of 30. */
 export type PetStateV3 = Omit<PetStateV4, "version"> & { version: 3 };
@@ -100,10 +112,26 @@ export type PetStateV2 = Omit<PetStateV4, "version" | "lastBirthday"> & { versio
 export type PetStateV1 = Omit<PetStateV2, "version" | "xp"> & { version: 1 };
 
 /** A pet as this version or any older one saved it. */
-export type SavedPet = PetState | PetStateV4 | PetStateV3 | PetStateV2 | PetStateV1;
+export type SavedPet = PetState | PetStateV5 | PetStateV4 | PetStateV3 | PetStateV2 | PetStateV1;
+
+type OlderPet = Exclude<SavedPet, PetState>;
 
 /** How much longer an egg takes to hatch since version 4: 30 warmth instead of 10. */
 const WARMTH_SCALE = 3;
+
+/** Brings a pet saved before version 5 up to version 5. */
+function upgradeToV5(pet: OlderPet): PetStateV5 {
+  if (pet.version === 5) return pet;
+  if (pet.version === 4) return { ...pet, version: 5, habits: NO_HABITS };
+  const warmth = pet.hatchedAt === null ? pet.warmth * WARMTH_SCALE : pet.warmth;
+  const habits = NO_HABITS;
+  if (pet.version === 1) {
+    const xp = pet.hatchedAt === null ? 0 : pet.weekPeak;
+    return { ...pet, version: 5, warmth, xp, lastBirthday: null, habits };
+  }
+  if (pet.version === 2) return { ...pet, version: 5, warmth, lastBirthday: null, habits };
+  return { ...pet, version: 5, warmth, habits };
+}
 
 /**
  * Brings a pet saved by an older version up to date.
@@ -121,23 +149,34 @@ const WARMTH_SCALE = 3;
  * An egg from before version 4 keeps the same fraction of the way to hatching, so its cracks
  * stay as they were: its warmth is scaled to the longer incubation.
  *
+ * A pet that hatched before version 6 is jade, as it always was, and an adult is the steady
+ * adult it already is, Steady A, even one whose habits were counted. An egg gets its color when
+ * it hatches, like a new one.
+ *
  * A pet saved by a newer version, as after going back to an older build, is left as it is. The
  * engine keeps every field it doesn't know and the version number, so the newer build finds
  * them again. Upgrading it as an old pet would wipe its habits and triple an egg's warmth.
  */
 export function upgradePet(pet: SavedPet): PetState {
-  if (pet.version === 5) return pet;
-  if (pet.version === 4) return { ...pet, version: 5, habits: NO_HABITS };
-  if (pet.version === 1 || pet.version === 2 || pet.version === 3) {
-    const warmth = pet.hatchedAt === null ? pet.warmth * WARMTH_SCALE : pet.warmth;
-    const habits = NO_HABITS;
-    if (pet.version === 1) {
-      const xp = pet.hatchedAt === null ? 0 : pet.weekPeak;
-      return { ...pet, version: 5, warmth, xp, lastBirthday: null, habits };
+  switch (pet.version) {
+    case 6:
+      return pet;
+    case 5:
+    case 4:
+    case 3:
+    case 2:
+    case 1: {
+      const old = upgradeToV5(pet);
+      const hatched = old.hatchedAt !== null;
+      return {
+        ...old,
+        version: 6,
+        family: hatched ? FIRST_FAMILY : null,
+        adult: hatched && old.age >= RULES.adultAge ? STEADY_A : null,
+      };
     }
-    if (pet.version === 2) return { ...pet, version: 5, warmth, lastBirthday: null, habits };
-    return { ...pet, version: 5, warmth, habits };
+    default:
+      // Saved by a newer version: the types know only the versions so far.
+      return pet;
   }
-  // Saved by a newer version: the types know only the versions so far.
-  return pet;
 }

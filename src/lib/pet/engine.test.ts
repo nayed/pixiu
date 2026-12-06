@@ -463,9 +463,9 @@ describe("a pet from 0.1.0", () => {
   it("keeps its age, gets this week's usage as XP, and has a birthday at its next read", () => {
     // A child at 65% of its week, close to Crixus when the XP rules arrived.
     const sim = feedWeek(child(), 10, S);
-    const { xp: _xp, lastBirthday: _birthday, ...rest } = sim.pet;
+    const { xp: _xp, lastBirthday: _birthday, family: _family, adult: _adult, ...rest } = sim.pet;
     const upgraded = upgradePet({ ...rest, version: 1 });
-    expect(upgraded).toMatchObject({ version: 5, age: 1, xp: 65, lastBirthday: null });
+    expect(upgraded).toMatchObject({ version: 6, age: 1, xp: 65, lastBirthday: null });
 
     // Age 2 costs 60 XP, so the first read after the update pays for it.
     const next = poll({ ...sim, pet: upgraded }, S);
@@ -474,7 +474,13 @@ describe("a pet from 0.1.0", () => {
   });
 
   it("gives an egg no XP", () => {
-    const { xp: _xp, lastBirthday: _birthday, ...rest } = feed(install(), 5, S).pet;
+    const {
+      xp: _xp,
+      lastBirthday: _birthday,
+      family: _f,
+      adult: _a,
+      ...rest
+    } = feed(install(), 5, S).pet;
     expect(upgradePet({ ...rest, version: 1 }).xp).toBe(0);
   });
 
@@ -487,24 +493,24 @@ describe("a pet from 0.1.0", () => {
 describe("a pet from 0.2.0", () => {
   it("has no birthday on record, so nothing celebrates after the update", () => {
     const sim = named(child());
-    const { lastBirthday: _birthday, ...rest } = sim.pet;
+    const { lastBirthday: _birthday, family: _family, adult: _adult, ...rest } = sim.pet;
     const upgraded = upgradePet({ ...rest, version: 2 });
-    expect(upgraded).toEqual({ ...sim.pet, version: 5, lastBirthday: null });
+    expect(upgraded).toEqual({ ...sim.pet, version: 6, lastBirthday: null, family: "jade" });
     expect(viewPet(upgraded, new Date(sim.fake.now), S)).toMatchObject({ celebrating: null });
   });
 });
 
 describe("an egg from before the longer incubation", () => {
   it("keeps its cracks: its warmth is scaled to the 30 it now needs", () => {
-    const old = { ...feed(install(), 9, S).pet, version: 3 as const };
-    const upgraded = upgradePet(old);
-    expect(upgraded).toMatchObject({ version: 5, warmth: 27 });
+    const { family: _family, adult: _adult, ...egg } = feed(install(), 9, S).pet;
+    const upgraded = upgradePet({ ...egg, version: 3 });
+    expect(upgraded).toMatchObject({ version: 6, warmth: 27, family: null });
     expect(viewPet(upgraded, START, S)).toMatchObject({ kind: "egg", crack: "full" });
   });
 
   it("leaves a hatched pet's warmth alone", () => {
-    const pet = { ...hatched().pet, warmth: 10, version: 3 as const };
-    expect(upgradePet(pet).warmth).toBe(10);
+    const { family: _family, adult: _adult, ...pet } = hatched().pet;
+    expect(upgradePet({ ...pet, warmth: 10, version: 3 }).warmth).toBe(10);
   });
 });
 

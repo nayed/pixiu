@@ -3,6 +3,7 @@
 // usage response, which are account details and are learned again on their own.
 
 import type { Settings } from "./pet/config";
+import { FAMILIES, SHAPES, VARIANTS } from "./pet/form";
 import { type PetState, type SavedPet, upgradePet } from "./pet/state";
 import type { LogEntry } from "./store";
 import type { UsageWindow } from "./usage/snapshot";
@@ -68,16 +69,34 @@ function isHabits(value: unknown): boolean {
   );
 }
 
+const isOneOf = (list: readonly string[], value: unknown) =>
+  typeof value === "string" && list.includes(value);
+
+function isAdultForm(value: unknown): boolean {
+  return (
+    value === null ||
+    (isRecord(value) && isOneOf(VARIANTS, value.variant) && isOneOf(SHAPES, value.shape))
+  );
+}
+
 /**
- * Each version's own fields: 0.1.0 had no XP, 0.2.0 no birthday on record, and 0.4.0 no habits.
- * Versions 3 and 4 have the same fields; only how much warmth an egg needs changed.
+ * Each version's own fields: 0.1.0 had no XP, 0.2.0 no birthday on record, 0.4.0 no habits, and
+ * 0.5.0 no color family or adult form. Versions 3 and 4 have the same fields; only how much
+ * warmth an egg needs changed.
  */
 function hasVersionFields(value: Fields): boolean {
   if (value.version === 1) return true;
   if (value.version === 2) return isAmount(value.xp);
   const birthdayFields = isAmount(value.xp) && isBirthday(value.lastBirthday);
   if (value.version === 3 || value.version === 4) return birthdayFields;
-  return value.version === 5 && birthdayFields && isHabits(value.habits);
+  const habitFields = birthdayFields && isHabits(value.habits);
+  if (value.version === 5) return habitFields;
+  return (
+    value.version === 6 &&
+    habitFields &&
+    (value.family === null || isOneOf(FAMILIES, value.family)) &&
+    isAdultForm(value.adult)
+  );
 }
 
 /** A pet as this version saves it, or as an older version saved it. */
@@ -127,7 +146,7 @@ const cleanWindow = (window: UsageWindow): UsageWindow => ({
  * else into storage, where every step would carry it along and every export would write it out.
  */
 function cleanPet(pet: PetState): PetState {
-  const { lastBirthday, reading, lastBite, habits } = pet;
+  const { lastBirthday, reading, lastBite, habits, adult } = pet;
   return {
     version: pet.version,
     bornAt: pet.bornAt,
@@ -161,6 +180,8 @@ function cleanPet(pet: PetState): PetState {
       weeksSeen: habits.weeksSeen,
       lastFullWindow: habits.lastFullWindow,
     },
+    family: pet.family,
+    adult: adult && { variant: adult.variant, shape: adult.shape },
   };
 }
 
